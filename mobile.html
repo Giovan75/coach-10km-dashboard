@@ -1,0 +1,239 @@
+
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Coach 10 km</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    --bg: #0b1220; --card: #131c2e; --txt: #e6edf7; --mut: #8b9bb4;
+    --acc: #4f8cff; --ok: #34d399; --warn: #fbbf24; --race: #f87171;
+    --border: var(--border); --nav: #101a2c;
+  }
+  body[data-theme="day"] {
+    --bg: #f1f5f9; --card: #ffffff; --txt: #0f172a; --mut: #64748b;
+    --ok: #16a34a; --warn: #b45309; --race: #dc2626;
+    --border: #e2e8f0; --nav: #ffffff;
+  }
+  body { margin: 0; background: var(--bg); color: var(--txt); font-size: 15px; transition: background .3s, color .3s; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--nav); padding: 18px 16px 10px; display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border); }
+  header h1 { margin: 0; font-size: 17px; }
+  header .sub { color: var(--mut); font-size: 12.5px; margin-top: 2px; }
+  #themeBtn { background: none; border: 1px solid var(--border); color: var(--txt); border-radius: 999px; font-size: 16px; padding: 6px 11px; cursor: pointer; }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: var(--nav); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
+  main { padding: 4px 14px 84px; }
+  .hero { display: flex; gap: 10px; margin-bottom: 14px; }
+  .hero .card { flex: 1; text-align: center; padding: 14px 8px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+  .card .k { color: var(--mut); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+  .card .v { font-size: 24px; font-weight: 800; margin-top: 4px; }
+  .card .v.race { color: var(--race); }
+  .sess { display: flex; gap: 12px; padding: 13px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); margin-bottom: 10px; align-items: flex-start; }
+  .sess.today { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
+  .dot { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; line-height: 1.15; }
+  .dot .d { font-size: 17px; }
+  .run { background: #16324f; color: #7db4ff; } .pool { background: #123343; color: #56c8e8; }
+  .gym { background: #33301a; color: #fbbf24; } .rest { background: #1d2434; color: #8b9bb4; }
+  .race { background: #3a1520; color: #f87171; }
+  .sess .body { flex: 1; min-width: 0; }
+  .sess .t { font-weight: 700; font-size: 14px; }
+  .sess .d { color: var(--mut); font-size: 12.5px; margin-top: 3px; line-height: 1.45; }
+  .sess .r { font-size: 12.5px; margin-top: 6px; color: var(--ok); }
+  .sess .r.warn { color: var(--warn); }
+  .pill { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; }
+  .pill.done { background: #123627; color: var(--ok); } .pill.late { background: #3a2f10; color: var(--warn); } .pill.racep { background: #3a1520; color: var(--race); }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #101a2c; border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
+  nav button { flex: 1; background: none; border: 0; color: var(--mut); font: inherit; font-size: 11.5px; font-weight: 600; padding: 10px 0 9px; }
+  nav button.on { color: var(--acc); }
+  nav span { display: block; font-size: 17px; }
+  .hidden { display: none; }
+  h2 { font-size: 13px; color: var(--mut); text-transform: uppercase; letter-spacing: .06em; margin: 18px 2px 10px; }
+  ul { margin: 0; padding-left: 18px; line-height: 1.75; font-size: 14px; }
+  .warnbox { background: #2a230d; border: 1px solid #574a17; border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-top: 12px; }
+  .src { color: var(--mut); font-size: 11.5px; margin-top: 10px; line-height: 1.5; }
+  .zones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .zones .card { padding: 10px 12px; }
+  .zones .v { font-size: 15px; font-weight: 700; }
+  .updated { text-align: center; color: var(--mut); font-size: 11px; margin-top: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🏁 Coach 10 km</h1>
+    <div class="sub">Urban Trail des Lumières · 12 déc. 2026 · objectif ~43:00 · <a href="index.html" style="color:var(--acc)">🖥️ desktop</a></div>
+  </div>
+  <button id="themeBtn" title="Jour / Nuit">🌙</button>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="card"><div class="k">Course dans</div><div class="v race" id="cd">—</div></div>
+    <div class="card"><div class="k">Fait</div><div class="v">1/15</div></div>
+    <div class="card"><div class="k">Volume S1</div><div class="v">10,7 km</div></div>
+  </div>
+
+  <div id="tab-sessions">
+    <h2>Planning & réalisé</h2>
+    <div class="sess"><div class="dot rest"><span class="d">28</span>NOV</div><div class="body">
+      <div class="t">Repos <span class="pill done">fait</span></div>
+      <div class="d">Sortie endurance avancée ici</div>
+      <div class="r warn">Endurance 10,7 km · 1:00:32 · 5:40/km · FC 143/181 · Effort 73 — trop lent (−25 à −45 s/km), fait la veille</div>
+    </div></div>
+    <div class="sess today"><div class="dot run"><span class="d">29</span>NOV</div><div class="body">
+      <div class="t">Endurance <span class="pill done">fait le 28/11</span></div>
+      <div class="d">60–70 min à 4:55–5:15/km + 5×30s accélérations</div>
+      <div class="r">Déplacée au samedi 28</div>
+    </div></div>
+    <div class="sess"><div class="dot pool"><span class="d">30</span>NOV</div><div class="body">
+      <div class="t">Piscine – récupération</div>
+      <div class="d">30–40 min nage souple + 10 min aquajogging</div>
+    </div></div>
+    <div class="sess"><div class="dot run"><span class="d">1</span>DÉC</div><div class="body">
+      <div class="t">Seuil + allure</div>
+      <div class="d">20 min échauff. + 3×8 min à 4:10–4:15/km (récup 2 min) + 15 min froid · dernière rép à 4:08</div>
+    </div></div>
+    <div class="sess"><div class="dot gym"><span class="d">2</span>DÉC</div><div class="body">
+      <div class="t">Renforcement</div>
+      <div class="d">Gainage 4×45s · squats 3×15 · fentes 3×12/j · mollets 3×20 · pompes 3×10</div>
+    </div></div>
+    <div class="sess"><div class="dot run"><span class="d">3</span>DÉC</div><div class="body">
+      <div class="t">VMA courte</div>
+      <div class="d">20 min échauff. + 10×400 m à 3:45–3:50/km (récup 1 min) + 10 min froid</div>
+    </div></div>
+    <div class="sess"><div class="dot pool"><span class="d">4</span>DÉC</div><div class="body">
+      <div class="t">Piscine – récupération</div>
+      <div class="d">30 min nage facile</div>
+    </div></div>
+    <div class="sess"><div class="dot rest"><span class="d">5</span>DÉC</div><div class="body">
+      <div class="t">Repos</div>
+    </div></div>
+    <div class="sess"><div class="dot run"><span class="d">6</span>DÉC</div><div class="body">
+      <div class="t">Allure course</div>
+      <div class="d">15 min échauff. + 4 km continu à 4:15–4:18/km + 10 min froid</div>
+    </div></div>
+    <div class="sess"><div class="dot pool"><span class="d">7</span>DÉC</div><div class="body">
+      <div class="t">Piscine – récupération</div>
+      <div class="d">30 min nage souple</div>
+    </div></div>
+    <div class="sess"><div class="dot run"><span class="d">8</span>DÉC</div><div class="body">
+      <div class="t">Dernière dure (taper)</div>
+      <div class="d">20 min échauff. + 2×2 km à 4:15/km (récup 2 min) + 2×400 m à 3:45/km + 10 min froid</div>
+    </div></div>
+    <div class="sess"><div class="dot gym"><span class="d">9</span>DÉC</div><div class="body">
+      <div class="t">Renforcement léger</div>
+      <div class="d">Gainage 3×40s + fentes sans charge 2×10/j</div>
+    </div></div>
+    <div class="sess"><div class="dot run"><span class="d">10</span>DÉC</div><div class="body">
+      <div class="t">Déblocage</div>
+      <div class="d">20 min échauff. + 6×30s à allure 10 km + 10 min souple</div>
+    </div></div>
+    <div class="sess"><div class="dot pool"><span class="d">11</span>DÉC</div><div class="body">
+      <div class="t">Piscine très souple ou repos</div>
+      <div class="d">20–25 min selon fatigue</div>
+    </div></div>
+    <div class="sess"><div class="dot race"><span class="d">12</span>DÉC</div><div class="body">
+      <div class="t">COURSE 10 km <span class="pill racep">🏁</span></div>
+      <div class="d">15 min échauff. progressif + 3 lignes droites + 10 km à 4:15–4:18/km. 1er km ≤ 4:25, accélérer 4:05–4:10 au 8e si les jambes répondent</div>
+    </div></div>
+  </div>
+
+  <div id="tab-nutrition" class="hidden">
+    <h2>Zones & allures (VDOT ≈ 51)</h2>
+    <div class="zones">
+      <div class="card"><div class="k">Endurance</div><div class="v">4:55–5:15</div></div>
+      <div class="card"><div class="k">Seuil</div><div class="v">4:10–4:18</div></div>
+      <div class="card"><div class="k">Allure 10 km</div><div class="v">4:15–4:20</div></div>
+      <div class="card"><div class="k">VMA</div><div class="v">3:40–3:50</div></div>
+    </div>
+    <h2>🥗 Nutrition</h2>
+    <ul>
+      <li><b>Taper</b> : glucides 5–7 g/kg/j · protéines 1,4–1,7 g/kg/j en 3–4 prises · hydratation normale · alcool limité.</li>
+      <li><b>Jour J, 3 h avant</b> : petit-déj glucidique 1–2 g/kg, pauvre en fibres et graisses · café si habitude.</li>
+      <li><b>Pendant</b> : rien d'obligatoire sur 10 km (~43 min) · eau selon soif.</li>
+      <li><b>Caféine (option)</b> : 3–6 mg/kg 45–60 min avant, seulement si déjà testée à l'entraînement.</li>
+      <li><b>Après</b> : glucides + ~20 g protéines dans l'heure.</li>
+    </ul>
+    <div class="warnbox">⚠️ Rien de nouveau le jour J. Compléments seulement à preuve et certifiés anti-dopage. Carence, perte de poids ou symptômes (FC anormale, douleurs, vertiges) → médecin ou diététicien du sport.</div>
+    <div class="src">Sources : ACSM/AND/DC « Nutrition and Athletic Performance » (2016) · consensus IOC · positions ISSN · ANSES · EFSA.</div>
+  </div>
+
+  <div id="tab-regles" class="hidden">
+    <h2>🎯 Règles d'or</h2>
+    <ul>
+      <li>Rien de nouveau la dernière semaine (chaussures, nutrition, parcours).</li>
+      <li>Dormir 7h30+ les nuits du 9 au 11 : la surcompensation se fait là.</li>
+      <li>Douleur en semaine 1 → remplacer la qualitative par de la piscine.</li>
+      <li>Samedi = repos (exception : course du 12 déc.).</li>
+    </ul>
+    <h2>🔄 Après la course</h2>
+    <ul>
+      <li>Objectif 40 min : ~3 mois de travail structuré (VDA + seuil progressif, VDOT visé ≈ 55), plan à construire après le 12 déc.</li>
+    </ul>
+    <div class="updated" id="upd"></div>
+  </div>
+</main>
+
+<nav>
+  <button class="on" data-t="sessions"><span>📅</span>Séances</button>
+  <button data-t="nutrition"><span>🥗</span>Nutrition</button>
+  <button data-t="regles"><span>🎯</span>Règles</button>
+</nav>
+
+<script>
+  const race = new Date("2026-12-12T09:00:00Z");
+  document.getElementById("cd").textContent = Math.max(0, Math.ceil((race - new Date()) / 86400000)) + " j";
+  document.getElementById("upd").textContent = "Mis à jour le 28 nov. 2026";
+  const btns = document.querySelectorAll("nav button");
+  btns.forEach(b => b.onclick = () => {
+    btns.forEach(x => x.classList.toggle("on", x === b));
+    ["sessions", "nutrition", "regles"].forEach(t =>
+      document.getElementById("tab-" + t).classList.toggle("hidden", t !== b.dataset.t));
+    window.scrollTo(0, 0);
+  });
+
+  // Thème jour/nuit : auto selon lever/coucher du soleil (Paris), bouton manuel prioritaire
+  const LAT = 48.8988, LON = 2.3815;
+  function sunTimes(date) {
+    const rad = Math.PI / 180, lat = LAT * rad;
+    const dayMs = 86400000, J1970 = 2440588, J2000 = 2451545;
+    const toJulian = d => d.valueOf() / dayMs - 0.5 + J1970;
+    const fromJulian = j => new Date((j + 0.5 - J1970) * dayMs);
+    const julianCycle = Math.round(toJulian(date) - J2000 - 0.0009 - (LON / 360));
+    const approxSolarNoon = (0.0009 + LON / 360 + julianCycle) + J2000;
+    const solarMeanAnomaly = d => (357.5291 + 0.98560028 * (d - J2000)) % 360;
+    const eqOfCenter = M => 1.9148 * Math.sin(M * rad) + 0.02 * Math.sin(2 * M * rad) + 0.0003 * Math.sin(3 * M * rad);
+    const M = solarMeanAnomaly(approxSolarNoon), C = eqOfCenter(M);
+    const eclipticLong = (M + C + 180 + 102.9372) % 360;
+    const decl = Math.asin(Math.sin(eclipticLong * rad) * Math.sin(23.44 * rad));
+    const solarNoonFrac = (approxSolarNoon - J2000 - 0.0009);
+    const hourAngle = Math.acos((Math.sin(-0.833 * rad) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl))) / rad;
+    const solarTransit = fromJulian(J2000 + solarNoonFrac);
+    const half = hourAngle / 360;
+    return { sunrise: new Date(solarTransit.valueOf() - half * dayMs), sunset: new Date(solarTransit.valueOf() + half * dayMs) };
+  }
+  const saved = (() => { try { return localStorage.getItem("theme"); } catch (e) { return null; } })();
+  const now = new Date();
+  if (saved) {
+    setTheme(saved, false);
+  } else {
+    try {
+      const { sunrise, sunset } = sunTimes(now);
+      setTheme(now < sunrise || now > sunset ? "night" : "day", false);
+    } catch (e) { setTheme("night", false); }
+  }
+  function setTheme(t, save) {
+    document.body.dataset.theme = t;
+    document.getElementById("themeBtn").textContent = t === "day" ? "🌙" : "☀️";
+    if (save) { try { localStorage.setItem("theme", t); } catch (e) {} }
+  }
+  document.getElementById("themeBtn").onclick = () => {
+    const cur = document.body.dataset.theme;
+    setTheme(cur === "day" ? "night" : "day", true);
+  };
+</script>
+</body>
+</html>
