@@ -1,0 +1,101 @@
+
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard Coach – 10 km</title>
+<style>
+  :root { font-family: Inter, system-ui, sans-serif; color: #0f172a; background: #f1f5f9; }
+  body { margin: 0; padding: 20px; }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: #64748b; font-size: 14px; margin-bottom: 20px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .card { background: #fff; border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card .k { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: .04em; }
+  .card .v { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .card .v.ok { color: #16a34a; }
+  section { background: #fff; border-radius: 12px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 20px; }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: #64748b; font-weight: 600; padding: 6px 8px; border-bottom: 2px solid #e2e8f0; }
+  td { padding: 7px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+  tr.done { background: #f0fdf4; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .done-badge { background: #dcfce7; color: #15803d; }
+  .plan-badge { background: #e0e7ff; color: #4338ca; }
+  .rest-badge { background: #f1f5f9; color: #64748b; }
+  .race-badge { background: #fee2e2; color: #b91c1c; }
+  ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.7; }
+  .src { color: #64748b; font-size: 12px; margin-top: 10px; }
+  .warn { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🏁 Dashboard Coach – 10 km Urban Trail des Lumières</h1>
+  <div class="sub">Objectif : ~43:00 (4:15–4:20/km) · Course : samedi 12 décembre 2026 · Mis à jour le 28 nov. 2026</div>
+
+  <div class="cards">
+    <div class="card"><div class="k">Course dans</div><div class="v" id="countdown">—</div></div>
+    <div class="card"><div class="k">Séances faites</div><div class="v">1 / 15</div></div>
+    <div class="card"><div class="k">Conformité planning</div><div class="v ok">100 %</div></div>
+    <div class="card"><div class="k">Volume semaine 1</div><div class="v">10.7 km</div></div>
+  </div>
+
+  <section>
+    <h2>📅 Planning & réalisé</h2>
+    <table>
+      <thead><tr><th>Date</th><th>Séance</th><th>Allure cible</th><th>Réalisé</th><th>Écart</th></tr></thead>
+      <tbody>
+        <tr class="done"><td>Sam 28 nov</td><td><span class="badge rest-badge">Repos (sortie avancée)</span></td><td>—</td><td>Endurance 10.7 km · 1:00:32 · 5:40/km · FC 143/181 · Effort 73</td><td>⚠︎ Trop lent (−25 à −45 s/km), fait la veille</td></tr>
+        <tr><td>Dim 29 nov</td><td><span class="badge done-badge">Fait le 28/11</span></td><td>4:55–5:15</td><td>—</td><td>—</td></tr>
+        <tr><td>Lun 30 nov</td><td><span class="badge rest-badge">Piscine</span> 30–40 min souple + 10 min aquajogging</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Mar 1 déc</td><td><span class="badge plan-badge">Qualitative</span> 3×8 min seuil + dernière rép 4:08</td><td>4:10–4:15</td><td>—</td><td>—</td></tr>
+        <tr><td>Mer 2 déc</td><td><span class="badge rest-badge">Renforcement</span> gainage, squats, fentes, mollets, pompes</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Jeu 3 déc</td><td><span class="badge plan-badge">VMA</span> 10×400 m</td><td>3:45–3:50</td><td>—</td><td>—</td></tr>
+        <tr><td>Ven 4 déc</td><td><span class="badge rest-badge">Piscine</span> 30 min facile</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Sam 5 déc</td><td><span class="badge rest-badge">Repos</span></td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Dim 6 déc</td><td><span class="badge plan-badge">Allure course</span> 4 km continu</td><td>4:15–4:18</td><td>—</td><td>—</td></tr>
+        <tr><td>Lun 7 déc</td><td><span class="badge rest-badge">Piscine</span> 30 min souple</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Mar 8 déc</td><td><span class="badge plan-badge">Dernière dure</span> 2×2 km + 2×400 m</td><td>4:15 / 3:45</td><td>—</td><td>—</td></tr>
+        <tr><td>Mer 9 déc</td><td><span class="badge rest-badge">Renforcement léger</span></td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Jeu 10 déc</td><td><span class="badge plan-badge">Déblocage</span> 6×30 s</td><td>4:15–4:20</td><td>—</td><td>—</td></tr>
+        <tr><td>Ven 11 déc</td><td><span class="badge rest-badge">Piscine souple ou repos</span></td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td><b>Sam 12 déc</b></td><td><span class="badge race-badge">COURSE</span> 10 km</td><td>4:15–4:18</td><td>—</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>🥗 Nutrition (ACSM/AND/DC · IOC · ISSN · ANSES)</h2>
+    <ul>
+      <li><b>Taper</b> : glucides 5–7 g/kg/j ; protéines 1,4–1,7 g/kg/j en 3–4 prises ; hydratation normale ; alcool limité.</li>
+      <li><b>Jour J (3 h avant)</b> : petit-déj glucidique 1–2 g/kg, pauvre en fibres/graisse ; café si habitude.</li>
+      <li><b>Pendant</b> : rien d'obligatoire sur 10 km (~43 min) ; eau selon soif.</li>
+      <li><b>Caféine (option)</b> : 3–6 mg/kg 45–60 min avant, seulement si déjà testée.</li>
+      <li><b>Après</b> : glucides + ~20 g protéines dans l'heure.</li>
+    </ul>
+    <div class="warn">⚠️ Rien de nouveau le jour J. Compléments seulement à preuve et certifiés anti-dopage. Pour carences, perte de poids ou symptômes (FC anormale, douleurs, vertiges) : médecin du sport ou diététicien du sport.</div>
+    <div class="src">Sources : Position Stand ACSM/AND/DC « Nutrition and Athletic Performance » (2016) ; consensus IOC nutrition du sportif ; position ISSN (glucides, caféine, hydratation) ; repères ANSES ; allégations EFSA.</div>
+  </section>
+
+  <section>
+    <h2>🎯 Règles d'or</h2>
+    <ul>
+      <li>Rien de nouveau la dernière semaine (chaussures, nutrition, parcours).</li>
+      <li>Dormir 7h30+ les nuits du 9 au 11 : c'est là que se fait la surcompensation.</li>
+      <li>Douleur en semaine 1 → remplacer la qualitative par de la piscine.</li>
+      <li>Samedi = repos (exception : course du 12 déc.).</li>
+    </ul>
+  </section>
+</div>
+<script>
+  const race = new Date("2026-12-12T09:00:00Z");
+  const now = new Date();
+  const d = Math.max(0, Math.ceil((race - now) / 86400000));
+  document.getElementById("countdown").textContent = d + " j";
+</script>
+</body>
+</html>
