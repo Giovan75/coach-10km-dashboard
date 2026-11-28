@@ -1,0 +1,9 @@
+Seance: Run – Endurance fondamentale (60-70 min)
+Date: 2026-11-28T17:27:35Z
+Distance: 10.69 km
+Temps de deplacement: 3632 s
+FC moyenne: 142.8
+FC max: 181.0
+Denivele: 14.5 m
+Calories: 0
+Effort relatif: 73.0
