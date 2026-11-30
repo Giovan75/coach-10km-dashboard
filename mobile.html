@@ -89,14 +89,14 @@
       <div class="d">Sortie endurance avancée ici</div>
       <div class="r warn">Endurance 10,7 km · 1:00:32 · 5:40/km · FC 143/181 · Effort 73 — trop lent (−25 à −45 s/km), fait la veille</div>
     </div></div>
-    <div class="sess today"><div class="dot run"><span class="d">29</span>NOV</div><div class="body">
+    <div class="sess"><div class="dot run"><span class="d">29</span>NOV</div><div class="body">
       <div class="t">Endurance <span class="pill done">fait le 28/11</span></div>
       <div class="d">60–70 min à 4:55–5:15/km + 5×30s accélérations</div>
       <div class="r">Déplacée au samedi 28</div>
       <div class="d">Récup du soir (hors plan) : 1,74 km · 10:14 · 5:53/km · sans FC</div>
       <div class="r">Décrassage sans risque, favorable avant la piscine de lundi</div>
     </div></div>
-    <div class="sess"><div class="dot pool"><span class="d">30</span>NOV</div><div class="body">
+    <div class="sess today"><div class="dot pool"><span class="d">30</span>NOV</div><div class="body">
       <div class="t">Piscine – récupération</div>
       <div class="d">30–40 min nage souple + 10 min aquajogging</div>
     </div></div>
@@ -164,9 +164,8 @@
       <li><b>29 nov, mini récup du soir (1,74 km, 5:53/km, 18h42, sans FC)</b> : 10 min de décrassage, coût quasi nul → aucun risque malgré des réserves glucidiques de fin de journée ; bon pour la circulation avant la piscine de lundi.</li>
       <li><b>Tendance</b> : tes sorties faciles partent « à vide ». Le levier n° 1 n'est pas plus d'entraînement, c'est <b>partir avec le plein</b> (glucides + eau) et ralentir volontairement le 1er kilomètre.</li>
     </ul>
-    <h2>🍽️ Séance suivante : lundi (piscine) & préparer mardi (seuil)</h2>
+    <h2>🍽️ Aujourd'hui (lundi, piscine) & préparer mardi (seuil)</h2>
     <ul>
-      <li><b>Dimanche soir (aujourd'hui)</b> : dîner normal à base glucidique — pâtes ou riz (250–300 g cuits) + poulet/poisson (120 g) + légumes cuits ; fromage blanc + fruit cuit en dessert ; eau à table.</li>
       <li><b>Lundi (piscine récup)</b> : hydratation ++ (~1,5 L/j, ANSES ; bouteille au bord du bassin), repas normaux. Pas besoin de glucides pendant ; collation légère après la nage (banane + fromage blanc).</li>
       <li><b>Mardi, jour de la qualitative seuil</b> : petit-déjeuner <b>3 tranches de pain + miel/confiture + 1 banane + fromage blanc</b> (ou équivalent 1–2 g/kg), déjeuner rassasiant sans excès de graisses/fibres (riz + poulet + légumes cuits).</li>
       <li><b>Collation 45–60 min avant la séance</b> (c'est ce qui a manqué le 25 et le 28) : <b>1 banane</b> ou <b>2–3 pâtes de fruit</b> ou <b>1/2 barre céréales riz-miel</b> + <b>150–250 ml d'eau</b>.</li>
@@ -211,7 +210,7 @@
 <script>
   const race = new Date("2026-12-12T09:00:00Z");
   document.getElementById("cd").textContent = Math.max(0, Math.ceil((race - new Date()) / 86400000)) + " j";
-  document.getElementById("upd").textContent = "Mis à jour le 29 nov. 2026";
+  document.getElementById("upd").textContent = "Mis à jour le 30 nov. 2026";
   const btns = document.querySelectorAll("nav button");
   btns.forEach(b => b.onclick = () => {
     btns.forEach(x => x.classList.toggle("on", x === b));
