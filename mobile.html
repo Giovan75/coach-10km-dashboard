@@ -72,8 +72,8 @@
 <main>
   <div class="hero">
     <div class="card"><div class="k">Course dans</div><div class="v race" id="cd">—</div></div>
-    <div class="card"><div class="k">Fait</div><div class="v">1/15</div></div>
-    <div class="card"><div class="k">Volume S1</div><div class="v">10,7 km</div></div>
+    <div class="card"><div class="k">Fait</div><div class="v">2/15</div></div>
+    <div class="card"><div class="k">Volume S1</div><div class="v">22,8 km</div></div>
   </div>
 
   <div id="tab-sessions">
@@ -92,9 +92,10 @@
       <div class="t">Piscine – récupération</div>
       <div class="d">30–40 min nage souple + 10 min aquajogging</div>
     </div></div>
-    <div class="sess"><div class="dot run"><span class="d">1</span>DÉC</div><div class="body">
-      <div class="t">Seuil + allure</div>
-      <div class="d">20 min échauff. + 3×8 min à 4:10–4:15/km (récup 2 min) + 15 min froid · dernière rép à 4:08</div>
+    <div class="sess done"><div class="dot run"><span class="d">1</span>DÉC</div><div class="body">
+      <div class="t">Seuil + allure <span class="pill done">fait</span></div>
+      <div class="d">20 min échauff. + 3×8 min à 4:10–4:15/km (récup 2 min) + 15 min froid</div>
+      <div class="r">10,32 km · 53:36 · FC 148/176 · Effort 90 — séance de travail conforme ; vérifier les splits des rép. sur Strava</div>
     </div></div>
     <div class="sess"><div class="dot gym"><span class="d">2</span>DÉC</div><div class="body">
       <div class="t">Renforcement</div>
@@ -201,7 +202,7 @@
 <script>
   const race = new Date("2026-12-12T09:00:00Z");
   document.getElementById("cd").textContent = Math.max(0, Math.ceil((race - new Date()) / 86400000)) + " j";
-  document.getElementById("upd").textContent = "Mis à jour le 1er déc. 2026";
+  document.getElementById("upd").textContent = "Mis à jour le 28 nov. 2026";
   const btns = document.querySelectorAll("nav button");
   btns.forEach(b => b.onclick = () => {
     btns.forEach(x => x.classList.toggle("on", x === b));
