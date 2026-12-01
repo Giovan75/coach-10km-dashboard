@@ -164,10 +164,9 @@
       <li><b>29 nov, mini récup du soir (1,74 km, 5:53/km, 18h42, sans FC)</b> : 10 min de décrassage, coût quasi nul → aucun risque malgré des réserves glucidiques de fin de journée ; bon pour la circulation avant la piscine de lundi.</li>
       <li><b>Tendance</b> : tes sorties faciles partent « à vide ». Le levier n° 1 n'est pas plus d'entraînement, c'est <b>partir avec le plein</b> (glucides + eau) et ralentir volontairement le 1er kilomètre.</li>
     </ul>
-    <h2>🍽️ Aujourd'hui (lundi, piscine) & préparer mardi (seuil)</h2>
+    <h2>🍽️ Aujourd'hui (mardi) : qualitative seuil</h2>
     <ul>
-      <li><b>Lundi (piscine récup)</b> : hydratation ++ (~1,5 L/j, ANSES ; bouteille au bord du bassin), repas normaux. Pas besoin de glucides pendant ; collation légère après la nage (banane + fromage blanc).</li>
-      <li><b>Mardi, jour de la qualitative seuil</b> : petit-déjeuner <b>3 tranches de pain + miel/confiture + 1 banane + fromage blanc</b> (ou équivalent 1–2 g/kg), déjeuner rassasiant sans excès de graisses/fibres (riz + poulet + légumes cuits).</li>
+      <li><b>Jour de séance (qualitative seuil : 3×8 min à 4:10–4:15/km)</b> : petit-déjeuner <b>3 tranches de pain + miel/confiture + 1 banane + fromage blanc</b> (1–2 g/kg) ; si la séance est en fin de journée, déjeuner rassasiant sans excès de graisses/fibres (riz + poulet + légumes cuits) + goûter glucidique vers 16h (pain + banane).</li>
       <li><b>Collation 45–60 min avant la séance</b> (c'est ce qui a manqué le 25 et le 28) : <b>1 banane</b> ou <b>2–3 pâtes de fruit</b> ou <b>1/2 barre céréales riz-miel</b> + <b>150–250 ml d'eau</b>.</li>
       <li><b>Pendant</b> : eau selon soif ; pas de glucides nécessaires sous 75 min (ISSN).</li>
       <li><b>Après (dans l'heure)</b> : <b>fromage blanc 200 g + miel</b> ou yaourt + flocons d'avoine + banane, ou dîner complet (pomme de terre + viande/poisson + légumes).</li>
@@ -210,7 +209,7 @@
 <script>
   const race = new Date("2026-12-12T09:00:00Z");
   document.getElementById("cd").textContent = Math.max(0, Math.ceil((race - new Date()) / 86400000)) + " j";
-  document.getElementById("upd").textContent = "Mis à jour le 30 nov. 2026 (soir)";
+  document.getElementById("upd").textContent = "Mis à jour le 1 déc. 2026 (matin)";
   const btns = document.querySelectorAll("nav button");
   btns.forEach(b => b.onclick = () => {
     btns.forEach(x => x.classList.toggle("on", x === b));
