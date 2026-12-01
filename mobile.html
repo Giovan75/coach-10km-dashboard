@@ -11,7 +11,7 @@
     font-family: Inter, system-ui, -apple-system, sans-serif;
     --bg: #0b1220; --card: #131c2e; --txt: #e6edf7; --mut: #8b9bb4;
     --acc: #4f8cff; --ok: #34d399; --warn: #fbbf24; --race: #f87171;
-    --border: var(--border); --nav: #101a2c;
+    --border: #1f2c44; --nav: #101a2c;
   }
   body[data-theme="day"] {
     --bg: #f1f5f9; --card: #ffffff; --txt: #0f172a; --mut: #64748b;
@@ -44,7 +44,7 @@
   .sess .r { font-size: 12.5px; margin-top: 6px; color: var(--ok); }
   .sess .r.warn { color: var(--warn); }
   .pill { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; }
-  .pill.done { background: #123627; color: var(--ok); } .pill.late { background: #3a2f10; color: var(--warn); } .pill.racep { background: #3a1520; color: var(--race); }
+  .pill.done { background: #123627; color: var(--ok); } .pill.late { background: #3a2f10; color: var(--warn); } .pill.racep { background: #3a1520; color: var(--race); } .pill.todo { background: #232c3d; color: var(--mut); }
   nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #101a2c; border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
   nav button { flex: 1; background: none; border: 0; color: var(--mut); font: inherit; font-size: 11.5px; font-weight: 600; padding: 10px 0 9px; }
   nav button.on { color: var(--acc); }
@@ -71,7 +71,7 @@
 
 <main>
   <div class="hero">
-    <div class="card"><div class="k">Course dans</div><div class="v race" id="cd">—</div></div>
+    <div class="card"><div class="k">Course dans</div><div class="v" id="cd">—</div></div>
     <div class="card"><div class="k">Fait</div><div class="v">2/15</div></div>
     <div class="card"><div class="k">Volume S1</div><div class="v">22,8 km</div></div>
   </div>
@@ -83,21 +83,22 @@
       <div class="d">Sortie endurance avancée ici</div>
       <div class="r warn">Endurance 10,7 km · 1:00:32 · 5:40/km · FC 143/181 · Effort 73 — trop lent (−25 à −45 s/km), fait la veille</div>
     </div></div>
-    <div class="sess today"><div class="dot run"><span class="d">29</span>NOV</div><div class="body">
+    <div class="sess"><div class="dot run"><span class="d">29</span>NOV</div><div class="body">
       <div class="t">Endurance <span class="pill done">fait le 28/11</span></div>
       <div class="d">60–70 min à 4:55–5:15/km + 5×30s accélérations</div>
       <div class="r">Déplacée au samedi 28</div>
     </div></div>
     <div class="sess"><div class="dot pool"><span class="d">30</span>NOV</div><div class="body">
-      <div class="t">Piscine – récupération</div>
+      <div class="t">Piscine – récupération <span class="pill todo">non fait</span></div>
       <div class="d">30–40 min nage souple + 10 min aquajogging</div>
+      <div class="r warn">Aucune trace Strava reçue</div>
     </div></div>
     <div class="sess done"><div class="dot run"><span class="d">1</span>DÉC</div><div class="body">
       <div class="t">Seuil + allure <span class="pill done">fait</span></div>
       <div class="d">20 min échauff. + 3×8 min à 4:10–4:15/km (récup 2 min) + 15 min froid</div>
       <div class="r">10,32 km · 53:36 · FC 148/176 · Effort 90 — séance de travail conforme ; vérifier les splits des rép. sur Strava</div>
     </div></div>
-    <div class="sess"><div class="dot gym"><span class="d">2</span>DÉC</div><div class="body">
+    <div class="sess today"><div class="dot gym"><span class="d">2</span>DÉC</div><div class="body">
       <div class="t">Renforcement</div>
       <div class="d">Gainage 4×45s · squats 3×15 · fentes 3×12/j · mollets 3×20 · pompes 3×10</div>
     </div></div>
