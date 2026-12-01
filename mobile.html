@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fr">
 <head>
@@ -10,7 +11,7 @@
     font-family: Inter, system-ui, -apple-system, sans-serif;
     --bg: #0b1220; --card: #131c2e; --txt: #e6edf7; --mut: #8b9bb4;
     --acc: #4f8cff; --ok: #34d399; --warn: #fbbf24; --race: #f87171;
-    --border: #222c42; --nav: #101a2c;
+    --border: var(--border); --nav: #101a2c;
   }
   body[data-theme="day"] {
     --bg: #f1f5f9; --card: #ffffff; --txt: #0f172a; --mut: #64748b;
@@ -29,7 +30,6 @@
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
   .card .k { color: var(--mut); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
   .card .v { font-size: 24px; font-weight: 800; margin-top: 4px; }
-  .card .v small { font-size: 11px; color: var(--warn); }
   .card .v.race { color: var(--race); }
   .sess { display: flex; gap: 12px; padding: 13px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); margin-bottom: 10px; align-items: flex-start; }
   .sess.today { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
@@ -37,14 +37,15 @@
   .dot .d { font-size: 17px; }
   .run { background: #16324f; color: #7db4ff; } .pool { background: #123343; color: #56c8e8; }
   .gym { background: #33301a; color: #fbbf24; } .rest { background: #1d2434; color: #8b9bb4; }
-  .race { background: transparent; border: 1px solid #f87171; color: #f87171; }
+  .race { background: #3a1520; color: #f87171; }
   .sess .body { flex: 1; min-width: 0; }
   .sess .t { font-weight: 700; font-size: 14px; }
   .sess .d { color: var(--mut); font-size: 12.5px; margin-top: 3px; line-height: 1.45; }
   .sess .r { font-size: 12.5px; margin-top: 6px; color: var(--ok); }
   .sess .r.warn { color: var(--warn); }
   .pill { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; }
-  .pill.done { background: #123627; color: var(--ok); } .pill.late { background: #3a2f10; color: var(--warn); } .pill.racep { background: transparent; border: 1px solid var(--race); color: var(--race); } .pill.hp { background: #3a2f10; color: var(--warn); }
+  .pill.done { background: #123627; color: var(--ok); } .pill.late { background: #3a2f10; color: var(--warn); } .pill.racep { background: #3a1520; color: var(--race); }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #101a2c; border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
   nav button { flex: 1; background: none; border: 0; color: var(--mut); font: inherit; font-size: 11.5px; font-weight: 600; padding: 10px 0 9px; }
   nav button.on { color: var(--acc); }
   nav span { display: block; font-size: 17px; }
@@ -52,7 +53,6 @@
   h2 { font-size: 13px; color: var(--mut); text-transform: uppercase; letter-spacing: .06em; margin: 18px 2px 10px; }
   ul { margin: 0; padding-left: 18px; line-height: 1.75; font-size: 14px; }
   .warnbox { background: #2a230d; border: 1px solid #574a17; border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-top: 12px; }
-  body[data-theme="day"] .warnbox { background: #fffbeb; border-color: #fde68a; }
   .src { color: var(--mut); font-size: 11.5px; margin-top: 10px; line-height: 1.5; }
   .zones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .zones .card { padding: 10px 12px; }
@@ -72,35 +72,27 @@
 <main>
   <div class="hero">
     <div class="card"><div class="k">Course dans</div><div class="v race" id="cd">—</div></div>
-    <div class="card"><div class="k">Fait</div><div class="v">1/15 <small>+3 hp</small></div></div>
+    <div class="card"><div class="k">Fait</div><div class="v">1/15</div></div>
     <div class="card"><div class="k">Volume S1</div><div class="v">10,7 km</div></div>
   </div>
 
   <div id="tab-sessions">
     <h2>Planning & réalisé</h2>
-    <div class="sess"><div class="dot run"><span class="d">25</span>NOV</div><div class="body">
-      <div class="t">Hors plan <span class="pill hp">2 sorties matin</span></div>
-      <div class="d">7,22 km · 48:14 · 6:41/km · FC 158/190 · Effort 125</div>
-      <div class="d">6,87 km · 35:33 · 5:11/km · FC 154/182 · Effort 77</div>
-      <div class="r warn">1re sortie très coûteuse (effort 125 à 6:41/km) ; la 2e (5:11/km) est dans la zone endurance</div>
-    </div></div>
     <div class="sess"><div class="dot rest"><span class="d">28</span>NOV</div><div class="body">
       <div class="t">Repos <span class="pill done">fait</span></div>
       <div class="d">Sortie endurance avancée ici</div>
       <div class="r warn">Endurance 10,7 km · 1:00:32 · 5:40/km · FC 143/181 · Effort 73 — trop lent (−25 à −45 s/km), fait la veille</div>
     </div></div>
-    <div class="sess"><div class="dot run"><span class="d">29</span>NOV</div><div class="body">
+    <div class="sess today"><div class="dot run"><span class="d">29</span>NOV</div><div class="body">
       <div class="t">Endurance <span class="pill done">fait le 28/11</span></div>
       <div class="d">60–70 min à 4:55–5:15/km + 5×30s accélérations</div>
       <div class="r">Déplacée au samedi 28</div>
-      <div class="d">Récup du soir (hors plan) : 1,74 km · 10:14 · 5:53/km · sans FC</div>
-      <div class="r">Décrassage sans risque, favorable avant la piscine de lundi</div>
     </div></div>
     <div class="sess"><div class="dot pool"><span class="d">30</span>NOV</div><div class="body">
       <div class="t">Piscine – récupération</div>
       <div class="d">30–40 min nage souple + 10 min aquajogging</div>
     </div></div>
-    <div class="sess today"><div class="dot run"><span class="d">1</span>DÉC</div><div class="body">
+    <div class="sess"><div class="dot run"><span class="d">1</span>DÉC</div><div class="body">
       <div class="t">Seuil + allure</div>
       <div class="d">20 min échauff. + 3×8 min à 4:10–4:15/km (récup 2 min) + 15 min froid · dernière rép à 4:08</div>
     </div></div>
@@ -159,18 +151,18 @@
     </div>
     <h2>🔎 Tes séances vues par le prisme nutrition</h2>
     <ul>
-      <li><b>25 nov, sortie 1 (7,2 km, 6:41/km, FC moy 158, effort 125)</b> : allure en dessous de l'endurance mais FC très haute → signature typique d'une sortie matinale <b>à jeun et/ou déshydratée</b> (ACSM : 2 % de perte hydrique suffisent à dégrader l'endurance). La sortie 2 (5:11/km, FC 154, effort 77) est rentrée pile dans la zone endurance : le « plein » refait entre les deux a suffit.</li>
-      <li><b>28 nov (endurance 10,7 km, 5:40/km, FC moy 143, effort 73)</b> : 25–45 s/km plus lent que la cible, FC cohérente avec l'allure → pas un problème de fraîcheur cardiaque. Sortie à 17h27 : <b>glucides du déjeuner déjà bas</b> + hydratation de journée probablement insuffisante.</li>
-      <li><b>29 nov, mini récup du soir (1,74 km, 5:53/km, 18h42, sans FC)</b> : 10 min de décrassage, coût quasi nul → aucun risque malgré des réserves glucidiques de fin de journée ; bon pour la circulation avant la piscine de lundi.</li>
-      <li><b>Tendance</b> : tes sorties faciles partent « à vide ». Le levier n° 1 n'est pas plus d'entraînement, c'est <b>partir avec le plein</b> (glucides + eau) et ralentir volontairement le 1er kilomètre.</li>
+      <li><b>28 nov (endurance 10,7 km, 5:40/km, FC moy 143, effort 73)</b> : 25–45 s/km plus lent que la cible, FC cohérente avec l'allure → pas un problème de fraîcheur cardiaque. Deux pistes plausibles côté carburant : sortie en fin d'après-midi (17h27) après une journée de travail, donc <b>glucides du déjeuner déjà bas</b>, et hydratation de journée souvent négligée (ACSM : même 2 % de perte hydrique dégradent l'endurance). Un verre d'eau ou une banane 45 min avant aurait suffi.</li>
+      <li><b>25 nov (7,2 km, effort relatif 125)</b> : effort très élevé pour une sortie « easy » → même cause probable : allure partie trop vite sur réserves glucidiques faibles, la FC a suivi l'effort, pas le plan.</li>
+      <li><b>Tendance</b> : tes sorties faciles sont trop « chères » énergétiquement. Le levier n° 1 n'est pas plus d'entraînement, c'est <b>partir avec le plein de glycogène</b> et ralentir volontairement le premier kilomètre.</li>
     </ul>
-    <h2>🍽️ Aujourd'hui (mardi) : qualitative seuil</h2>
+    <h2>🍽️ Préparer la séance de mardi (seuil 3×8 min)</h2>
     <ul>
-      <li><b>Jour de séance (qualitative seuil : 3×8 min à 4:10–4:15/km)</b> : petit-déjeuner <b>3 tranches de pain + miel/confiture + 1 banane + fromage blanc</b> (1–2 g/kg) ; si la séance est en fin de journée, déjeuner rassasiant sans excès de graisses/fibres (riz + poulet + légumes cuits) + goûter glucidique vers 16h (pain + banane).</li>
-      <li><b>Collation 45–60 min avant la séance</b> (c'est ce qui a manqué le 25 et le 28) : <b>1 banane</b> ou <b>2–3 pâtes de fruit</b> ou <b>1/2 barre céréales riz-miel</b> + <b>150–250 ml d'eau</b>.</li>
-      <li><b>Pendant</b> : eau selon soif ; pas de glucides nécessaires sous 75 min (ISSN).</li>
-      <li><b>Après (dans l'heure)</b> : <b>fromage blanc 200 g + miel</b> ou yaourt + flocons d'avoine + banane, ou dîner complet (pomme de terre + viande/poisson + légumes).</li>
-      <li><b>Objectif urine claire</b> chaque matin jusqu'au 12 déc.</li>
+      <li><b>Dîner de lundi soir</b> (3 h avant le coucher) : base glucidique + protéines, léger en graisses. Exemple : <b>pâtes (assiette 250–300 g cuites) + poulet ou saumon (120 g) + courgettes</b>, ou <b>riz + oeufs + tomates</b>. Yaourt ou fromage blanc + fruit cuit en dessert. Eau à table, pas de vin (sommeil).</li>
+      <li><b>Petit-déjeuner mardi</b> (si séance le soir, c'est le déjeuner qui compte, pas le dîner post-séance qui suit) : <b>3 tranches de pain + miel ou confiture + 1 banane + fromage blanc</b>, café habituel. Éviter fibres brutes (son, chou) si intestin sensible.</li>
+      <li><b>Collation pré-séance</b> (1 h–45 min avant, en fin d'après-midi) : <b>1 banane</b> ou <b>2–3 pâtes de fruit</b> ou <b>1/2 barre de céréales riz-miel</b> + <b>150–250 ml d'eau</b>. C'est exactement ce qui manquait le 28.</li>
+      <li><b>Pendant</b> : sur ~50 min de travail, eau selon soit (gorgées aux pauses). Pas besoin de glucides sous 75 min (ISSN).</li>
+      <li><b>Après (dans l'heure)</b> : <b>fromage blanc 200 g + miel</b> ou <b>yaourt + flocons d'avoine + banane</b>, ou repas complet si c'est l'heure du dîner (pomme de terre + viande/poisson + légumes).</li>
+      <li><b>Hydratation lundi→mardi</b> : ~2 ml/kg/h en routine (≈ 1,5 L/jour pour 75 kg, ANSES), urine claire le mardi matin. +500 ml si piscine lundi.</li>
     </ul>
     <h2>🥗 Repères généraux</h2>
     <ul>
@@ -194,7 +186,7 @@
     </ul>
     <h2>🔄 Après la course</h2>
     <ul>
-      <li>Objectif 40 min : ~3 mois de travail structuré (VMA + seuil progressif, VDOT visé ≈ 55), plan à construire après le 12 déc.</li>
+      <li>Objectif 40 min : ~3 mois de travail structuré (VDA + seuil progressif, VDOT visé ≈ 55), plan à construire après le 12 déc.</li>
     </ul>
     <div class="updated" id="upd"></div>
   </div>
@@ -209,7 +201,7 @@
 <script>
   const race = new Date("2026-12-12T09:00:00Z");
   document.getElementById("cd").textContent = Math.max(0, Math.ceil((race - new Date()) / 86400000)) + " j";
-  document.getElementById("upd").textContent = "Mis à jour le 1 déc. 2026 (matin)";
+  document.getElementById("upd").textContent = "Mis à jour le 1er déc. 2026";
   const btns = document.querySelectorAll("nav button");
   btns.forEach(b => b.onclick = () => {
     btns.forEach(x => x.classList.toggle("on", x === b));
@@ -238,13 +230,7 @@
     const half = hourAngle / 360;
     return { sunrise: new Date(solarTransit.valueOf() - half * dayMs), sunset: new Date(solarTransit.valueOf() + half * dayMs) };
   }
-  function setTheme(t, save) {
-    document.body.dataset.theme = t;
-    document.getElementById("themeBtn").textContent = t === "day" ? "🌙" : "☀️";
-    if (save) { try { localStorage.setItem("theme", t); } catch (e) {} }
-  }
-  let saved = null;
-  try { saved = localStorage.getItem("theme"); } catch (e) {}
+  const saved = (() => { try { return localStorage.getItem("theme"); } catch (e) { return null; } })();
   const now = new Date();
   if (saved) {
     setTheme(saved, false);
@@ -253,6 +239,11 @@
       const { sunrise, sunset } = sunTimes(now);
       setTheme(now < sunrise || now > sunset ? "night" : "day", false);
     } catch (e) { setTheme("night", false); }
+  }
+  function setTheme(t, save) {
+    document.body.dataset.theme = t;
+    document.getElementById("themeBtn").textContent = t === "day" ? "🌙" : "☀️";
+    if (save) { try { localStorage.setItem("theme", t); } catch (e) {} }
   }
   document.getElementById("themeBtn").onclick = () => {
     const cur = document.body.dataset.theme;
