@@ -7,3 +7,10 @@ FC max: 176.0
 Denivele: 23.1 m
 Calories: 0
 Effort relatif: 90.0
+Split km 1: 5:53 /km, FC 147.59540636042402
+Split km 2: 6:25 /km, FC 136.90177133655394
+Split km 3: 4:25 /km, FC 157.55841121495328
+Split km 4: 4:29 /km, FC 146.47113163972287
+Split km 5: 3:40 /km, FC 143.91830985915493
+Split km 6: 5:45 /km, FC 154.5
+Split km 7: 6:20 /km, FC 161.0983606557377
