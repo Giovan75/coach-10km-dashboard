@@ -5,7 +5,7 @@ Temps de deplacement: 3216 s
 FC moyenne: 148.5
 FC max: 176.0
 Denivele: 23.1 m
-Calories: 805 kcal (🍔 ~1.3 )
+Calories: 805 kcal (🍔 ~1.3)
 Effort relatif: 90.0
 Split km 1: 5:53 /km, FC 147.59540636042402
 Split km 2: 6:25 /km, FC 136.90177133655394
