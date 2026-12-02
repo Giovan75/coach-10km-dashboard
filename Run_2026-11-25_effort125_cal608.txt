@@ -1,0 +1,14 @@
+Seance: Easy run - road to Mokochaya ☕️ 🇯🇵
+Date: 2026-11-25T08:50:57Z
+Distance: 7.22 km
+Temps de deplacement: 2894 s
+FC moyenne: 158.4
+FC max: 190.0
+Denivele: 14.6 m
+Calories: 608 kcal (🍕 ~1.9 pizza slices)
+Effort relatif: 125.0
+Split km 1: 6:36 /km, FC 149.82022471910113
+Split km 2: 6:26 /km, FC 162.54634146341462
+Split km 3: 6:55 /km, FC 160.03793626707133
+Split km 4: 6:37 /km, FC 163.54920634920634
+Split km 5: 6:57 /km, FC 153.8825396825397
