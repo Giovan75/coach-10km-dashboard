@@ -1,0 +1,14 @@
+Seance: Soutenez la ligue contre le cancer ♋️ dossard engagé Semi Paris 2017
+Date: 2026-11-25T10:50:03Z
+Distance: 6.87 km
+Temps de deplacement: 2133 s
+FC moyenne: 154.2
+FC max: 182.0
+Denivele: 15.1 m
+Calories: 550 kcal (🍕 ~1.8 pizza slices)
+Effort relatif: 77.0
+Split km 1: 5:28 /km, FC 166.1252408477842
+Split km 2: 4:55 /km, FC 159.26793248945148
+Split km 3: 5:15 /km, FC 140.77272727272728
+Split km 4: 5:00 /km, FC 147.2706611570248
+Split km 5: 5:12 /km, FC 165.0
