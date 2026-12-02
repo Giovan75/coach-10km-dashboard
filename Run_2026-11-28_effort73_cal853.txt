@@ -1,0 +1,16 @@
+Seance: Run – Endurance fondamentale (60-70 min)
+Date: 2026-11-28T17:27:35Z
+Distance: 10.69 km
+Temps de deplacement: 3632 s
+FC moyenne: 142.8
+FC max: 181.0
+Denivele: 14.5 m
+Calories: 853 kcal (🍕 ~2.7 pizza slices)
+Effort relatif: 73.0
+Split km 1: 5:52 /km, FC 165.8914590747331
+Split km 2: 5:41 /km, FC 141.10545454545453
+Split km 3: 5:39 /km, FC 131.14442413162706
+Split km 4: 5:51 /km, FC 136.7677304964539
+Split km 5: 5:35 /km, FC 142.89279112754159
+Split km 6: 5:44 /km, FC 143.06306306306305
+Split km 7: 4:58 /km, FC 134.8827361563518
