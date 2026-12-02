@@ -72,7 +72,7 @@
 <main>
   <div class="hero">
     <div class="card"><div class="k">Course dans</div><div class="v" id="cd">—</div></div>
-    <div class="card"><div class="k">Fait</div><div class="v">2/15</div></div>
+    <div class="card"><div class="k">Fait</div><div class="v">3/15</div></div>
     <div class="card"><div class="k">Volume S1</div><div class="v">22,8 km</div></div>
   </div>
 
@@ -99,8 +99,9 @@
       <div class="r">10,32 km · 53:36 · FC 148/176 · Effort 90 — rép. à 4:25/4:29 et un bloc à 3:40 : allure de seuil irrégulière, verrouiller le rythme</div>
     </div></div>
     <div class="sess today"><div class="dot gym"><span class="d">2</span>DÉC</div><div class="body">
-      <div class="t">Renforcement</div>
+      <div class="t">Renforcement <span class="pill done">fait</span></div>
       <div class="d">Gainage 4×45s · squats 3×15 · fentes 3×12/j · mollets 3×20 · pompes 3×10</div>
+      <div class="r">Workout Strava · 33 min · saisie manuelle · conforme au planning</div>
     </div></div>
     <div class="sess"><div class="dot run"><span class="d">3</span>DÉC</div><div class="body">
       <div class="t">VMA courte</div>
@@ -203,7 +204,7 @@
 <script>
   const race = new Date("2026-12-12T09:00:00Z");
   document.getElementById("cd").textContent = Math.max(0, Math.ceil((race - new Date()) / 86400000)) + " j";
-  document.getElementById("upd").textContent = "Mis à jour le 28 nov. 2026";
+  document.getElementById("upd").textContent = "Mis à jour le 2 déc. 2026";
   const btns = document.querySelectorAll("nav button");
   btns.forEach(b => b.onclick = () => {
     btns.forEach(x => x.classList.toggle("on", x === b));
