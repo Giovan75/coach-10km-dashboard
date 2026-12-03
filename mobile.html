@@ -98,14 +98,15 @@
       <div class="d">20 min échauff. + 3×8 min à 4:10–4:15/km (récup 2 min) + 15 min froid</div>
       <div class="r">10,32 km · 53:36 · FC 148/176 · Effort 90 — rép. à 4:25/4:29 et un bloc à 3:40 : allure de seuil irrégulière, verrouiller le rythme</div>
     </div></div>
-    <div class="sess today"><div class="dot gym"><span class="d">2</span>DÉC</div><div class="body">
+    <div class="sess"><div class="dot gym"><span class="d">2</span>DÉC</div><div class="body">
       <div class="t">Renforcement <span class="pill done">fait</span></div>
       <div class="d">Gainage 4×45s · squats 3×15 · fentes 3×12/j · mollets 3×20 · pompes 3×10</div>
       <div class="r">Workout Strava · 33 min · FC 105/129 · conforme au planning</div>
     </div></div>
-    <div class="sess"><div class="dot run"><span class="d">3</span>DÉC</div><div class="body">
-      <div class="t">VMA courte</div>
+    <div class="sess today"><div class="dot run"><span class="d">3</span>DÉC</div><div class="body">
+      <div class="t">VMA courte <span class="pill todo">non fait</span></div>
       <div class="d">20 min échauff. + 10×400 m à 3:45–3:50/km (récup 1 min) + 10 min froid</div>
+      <div class="r warn">Non faite le 3 déc — reportée au vendredi 4 : partir moins vite que 3:40, rythme constant 3:45–3:50</div>
     </div></div>
     <div class="sess"><div class="dot pool"><span class="d">4</span>DÉC</div><div class="body">
       <div class="t">Piscine – récupération</div>
@@ -204,7 +205,7 @@
 <script>
   const race = new Date("2026-12-12T09:00:00Z");
   document.getElementById("cd").textContent = Math.max(0, Math.ceil((race - new Date()) / 86400000)) + " j";
-  document.getElementById("upd").textContent = "Mis à jour le 2 déc. 2026";
+  document.getElementById("upd").textContent = "Mis à jour le 3 déc. 2026";
   const btns = document.querySelectorAll("nav button");
   btns.forEach(b => b.onclick = () => {
     btns.forEach(x => x.classList.toggle("on", x === b));
