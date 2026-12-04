@@ -57,6 +57,9 @@
   .zones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .zones .card { padding: 10px 12px; }
   .zones .v { font-size: 15px; font-weight: 700; }
+  .oldbtn { width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--mut); border-radius: 12px; padding: 9px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; margin: 0 0 12px; }
+  .sess.old { display: none; }
+  body.showOld .sess.old { display: flex; }
   .updated { text-align: center; color: var(--mut); font-size: 11px; margin-top: 14px; }
 </style>
 </head>
@@ -81,69 +84,70 @@
 
   <div id="tab-sessions">
     <h2>Planning & réalisé</h2>
-    <div class="sess"><div class="dot rest"><span class="d">28</span>NOV</div><div class="body">
+    <button id="oldBtn" class="oldbtn" onclick="toggleOld()">👁️ Afficher les séances passées</button>
+    <div class="sess" data-date="2026-11-28"><div class="dot"><span class="d">28</span>NOV</div><div class="body">
       <div class="t">Repos <span class="pill done">fait</span></div>
       <div class="d">Sortie endurance avancée ici</div>
       <div class="r warn">Endurance 10,7 km · 1:00:32 · 5:40/km · FC 143/181 · Effort 73 — trop lent (−25 à −45 s/km), fait la veille</div>
     </div></div>
-    <div class="sess"><div class="dot run"><span class="d">29</span>NOV</div><div class="body">
+    <div class="sess" data-date="2026-11-29"><div class="dot"><span class="d">29</span>NOV</div><div class="body">
       <div class="t">Endurance <span class="pill done">fait le 28/11</span></div>
       <div class="d">60–70 min à 4:55–5:15/km + 5×30s accélérations</div>
       <div class="r">Déplacée au samedi 28</div>
     </div></div>
-    <div class="sess"><div class="dot pool"><span class="d">30</span>NOV</div><div class="body">
+    <div class="sess" data-date="2026-11-30"><div class="dot"><span class="d">30</span>NOV</div><div class="body">
       <div class="t">Piscine – récupération <span class="pill todo">non fait</span></div>
       <div class="d">30–40 min nage souple + 10 min aquajogging</div>
       <div class="r warn">Aucune trace Strava reçue</div>
     </div></div>
-    <div class="sess done"><div class="dot run"><span class="d">1</span>DÉC</div><div class="body">
+    <div class="sess done" data-date="2026-12-01"><div class="dot"><span class="d">1</span>DÉC</div><div class="body">
       <div class="t">Seuil + allure <span class="pill done">fait</span></div>
       <div class="d">20 min échauff. + 3×8 min à 4:10–4:15/km (récup 2 min) + 15 min froid</div>
       <div class="r">10,32 km · 53:36 · FC 148/176 · Effort 90 — rép. à 4:25/4:29 et un bloc à 3:40 : allure de seuil irrégulière, verrouiller le rythme</div>
     </div></div>
-    <div class="sess"><div class="dot gym"><span class="d">2</span>DÉC</div><div class="body">
+    <div class="sess" data-date="2026-12-02"><div class="dot"><span class="d">2</span>DÉC</div><div class="body">
       <div class="t">Renforcement <span class="pill done">fait</span></div>
       <div class="d">Gainage 4×45s · squats 3×15 · fentes 3×12/j · mollets 3×20 · pompes 3×10</div>
       <div class="r">Workout Strava · 33 min · FC 105/129 · conforme au planning</div>
     </div></div>
-    <div class="sess"><div class="dot run"><span class="d">3</span>DÉC</div><div class="body">
+    <div class="sess" data-date="2026-12-03"><div class="dot"><span class="d">3</span>DÉC</div><div class="body">
       <div class="t">VMA courte <span class="pill done">fait le 4/12</span></div>
       <div class="d">20 min échauff. + 10×400 m à 3:45–3:50/km (récup 1 min) + 10 min froid</div>
-      <div class="r warn">Run du 4 déc : 10×400 m · 10,41 km · 58:53 · FC 158/187 · Effort 149 — rép. 3:28–4:10/km (moy. ~3:53 vs cible 3:45–3:50), 3 dernières dans la zone ; récup ~1:40 au lieu de 60 s ; pas de GPS (allures indicatives) ; fatigue marquée à J-8</div>
+      <div class="r">Run du 4 déc : 10×400 m · 10,41 km · 58:53 · FC 158/187 · Effort 149 — rép. 3:28–4:10/km (moy. ~3:53 vs cible 3:45–3:50), 3 dernières dans la zone ; récup ~1:40 au lieu de 60 s ; pas de GPS (allures indicatives) ; fatigue marquée à J-8</div>
     </div></div>
-    <div class="sess today"><div class="dot pool"><span class="d">4</span>DÉC</div><div class="body">
+    <div class="sess today" data-date="2026-12-04"><div class="dot"><span class="d">4</span>DÉC</div><div class="body">
       <div class="t">Piscine – récupération <span class="pill late">remplacée</span></div>
       <div class="d">30 min nage facile</div>
       <div class="r warn">Non faite — créneau occupé par la VMA reportée du 3 déc ; à J-8, récupération stricte ce week-end (repos sam 5), ne pas compenser</div>
     </div></div>
-    <div class="sess"><div class="dot rest"><span class="d">5</span>DÉC</div><div class="body">
+    <div class="sess" data-date="2026-12-05"><div class="dot"><span class="d">5</span>DÉC</div><div class="body">
       <div class="t">Repos</div>
     </div></div>
-    <div class="sess"><div class="dot run"><span class="d">6</span>DÉC</div><div class="body">
+    <div class="sess" data-date="2026-12-06"><div class="dot"><span class="d">6</span>DÉC</div><div class="body">
       <div class="t">Allure course</div>
       <div class="d">15 min échauff. + 4 km continu à 4:15–4:18/km + 10 min froid</div>
     </div></div>
-    <div class="sess"><div class="dot pool"><span class="d">7</span>DÉC</div><div class="body">
+    <div class="sess" data-date="2026-12-07"><div class="dot"><span class="d">7</span>DÉC</div><div class="body">
       <div class="t">Piscine – récupération</div>
       <div class="d">30 min nage souple</div>
     </div></div>
-    <div class="sess"><div class="dot run"><span class="d">8</span>DÉC</div><div class="body">
+    <div class="sess" data-date="2026-12-08"><div class="dot"><span class="d">8</span>DÉC</div><div class="body">
       <div class="t">Dernière dure (taper)</div>
       <div class="d">20 min échauff. + 2×2 km à 4:15/km (récup 2 min) + 2×400 m à 3:45/km + 10 min froid</div>
     </div></div>
-    <div class="sess"><div class="dot gym"><span class="d">9</span>DÉC</div><div class="body">
+    <div class="sess" data-date="2026-12-09"><div class="dot"><span class="d">9</span>DÉC</div><div class="body">
       <div class="t">Renforcement léger</div>
       <div class="d">Gainage 3×40s + fentes sans charge 2×10/j</div>
     </div></div>
-    <div class="sess"><div class="dot run"><span class="d">10</span>DÉC</div><div class="body">
+    <div class="sess" data-date="2026-12-10"><div class="dot"><span class="d">10</span>DÉC</div><div class="body">
       <div class="t">Déblocage</div>
       <div class="d">20 min échauff. + 6×30s à allure 10 km + 10 min souple</div>
     </div></div>
-    <div class="sess"><div class="dot pool"><span class="d">11</span>DÉC</div><div class="body">
+    <div class="sess" data-date="2026-12-11"><div class="dot"><span class="d">11</span>DÉC</div><div class="body">
       <div class="t">Piscine très souple ou repos</div>
       <div class="d">20–25 min selon fatigue</div>
     </div></div>
-    <div class="sess"><div class="dot race"><span class="d">12</span>DÉC</div><div class="body">
+    <div class="sess" data-date="2026-12-12"><div class="dot"><span class="d">12</span>DÉC</div><div class="body">
       <div class="t">COURSE 10 km <span class="pill racep">🏁</span></div>
       <div class="d">15 min échauff. progressif + 3 lignes droites + 10 km à 4:15–4:18/km. 1er km ≤ 4:25, accélérer 4:05–4:10 au 8e si les jambes répondent</div>
     </div></div>
@@ -217,6 +221,26 @@
       document.getElementById("tab-" + t).classList.toggle("hidden", t !== b.dataset.t));
     window.scrollTo(0, 0);
   });
+
+  // Masquer par défaut les séances J-3 et plus anciennes, bouton pour les afficher
+  (function(){
+    var oldCount = 0;
+    var today = new Date(); today.setHours(0,0,0,0);
+    var cutoff = new Date(today.getTime() - 3*86400000);
+    document.querySelectorAll(".sess[data-date]").forEach(function(s){
+      var d = new Date(s.dataset.date + "T00:00:00");
+      if (d <= cutoff) { s.classList.add("old"); oldCount++; }
+    });
+    var b = document.getElementById("oldBtn");
+    if (!oldCount) { b.style.display = "none"; return; }
+    function label(){
+      b.textContent = (document.body.classList.contains("showOld") ? "🙈" : "👁️")
+        + " Séances passées (" + oldCount + ") — "
+        + (document.body.classList.contains("showOld") ? "masquer" : "afficher");
+    }
+    window.toggleOld = function(){ document.body.classList.toggle("showOld"); label(); };
+    label();
+  })();
 
   // Thème jour/nuit : auto selon lever/coucher du soleil (Paris), bouton manuel prioritaire
   const LAT = 48.8988, LON = 2.3815;
