@@ -49,47 +49,70 @@
   </div>
 
 
-  <section>
-    <h2>📲 Pointer ma séance</h2>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-      <button id="btnDone" style="background:#16a34a;color:#fff;border:none;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer">✅ Séance faite</button>
-      <button id="btnMissed" style="background:#e11d48;color:#fff;border:none;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer">❌ Séance non faite</button>
-      <input id="coachPin" type="password" inputmode="numeric" placeholder="PIN" style="border:1px solid #d1d5db;border-radius:10px;padding:10px 12px;font-size:14px;width:110px">
-    </div>
-    <div id="coachMsg" style="margin-top:8px;font-size:13px;color:#374151"></div>
-    <div id="coachLast" style="margin-top:4px;font-size:12px;color:#6b7280"></div>
-  </section>
 
+
+<div id="coachBar" style="position:fixed;top:10px;right:10px;display:flex;gap:6px;z-index:50">
+  <button onclick="coachOpen()" title="Pointer ma séance : faite" style="background:#16a34a;color:#fff;border:none;border-radius:10px;padding:7px 10px;font-size:14px;cursor:pointer">✅</button>
+  <button onclick="coachOpen()" title="Pointer ma séance : non faite" style="background:#e11d48;color:#fff;border:none;border-radius:10px;padding:7px 10px;font-size:14px;cursor:pointer">❌</button>
+</div>
+<div id="coachModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:99;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#fff;color:#111827;border-radius:14px;padding:18px;max-width:320px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3)">
+    <div style="font-weight:700;margin-bottom:12px">📲 Pointer ma séance</div>
+    <input id="coachPin" type="password" inputmode="numeric" placeholder="Code PIN" style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:10px;padding:10px 12px;font-size:15px">
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button id="btnDone" style="flex:1;background:#16a34a;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:600;cursor:pointer">✅ Fait</button>
+      <button id="btnMissed" style="flex:1;background:#e11d48;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:600;cursor:pointer">❌ Non fait</button>
+    </div>
+    <div id="coachMsg" style="margin-top:10px;font-size:13px;min-height:18px;color:#374151"></div>
+    <div id="coachLast" style="margin-top:6px;font-size:12px;color:#6b7280"></div>
+  </div>
+</div>
 <script>
 (function(){
-  var URL="https://webhooks.mistral.ai/providers/custom/sources/01a240c6-f9c4-7701-abfa-62e44091cdf6";
-  var pin=document.getElementById("coachPin"),msg=document.getElementById("coachMsg");
-  try{pin.value=localStorage.getItem("coach_pin")||"";}catch(e){}
+  var URL="https://webhooks.mistral.ai/providers/custom/sources/01a240c6-f9c4-7701-abfa-62e44091cdf6",STATE="https://raw.githubusercontent.com/Giovan75/coach-10km-dashboard/main/coach-button-state.json";
+  var modal=document.getElementById("coachModal"),pin=document.getElementById("coachPin"),msg=document.getElementById("coachMsg"),last=document.getElementById("coachLast");
+  window.coachOpen=function(){msg.textContent="";loadLast();modal.style.display="flex";setTimeout(function(){pin.focus();},50);};
+  window.coachClose=function(){modal.style.display="none";};
+  modal.addEventListener("click",function(e){if(e.target===modal)coachClose();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")coachClose();});
+  function loadLast(){
+    fetch(STATE+"?t="+Date.now()).then(function(r){return r.json();}).then(function(s){
+      last.textContent="Dernier pointage : "+s.date+" · "+(s.ok?"✔ ":"✖ ")+s.message;
+    }).catch(function(){last.textContent="";});
+  }
   function send(action){
     var p=(pin.value||"").trim();
-    if(!p){msg.textContent="Entre ton PIN.";return;}
-    try{localStorage.setItem("coach_pin",p);}catch(e){}
-    var payload=JSON.stringify({action:action,pin:p});
+    if(!p){msg.textContent="Entre ton code PIN.";return;}
+    var sentAt=Date.now();
     msg.textContent="Envoi en cours…";
-    fetch(URL,{method:"POST",headers:{"Content-Type":"application/json"},body:payload})
-      .then(function(){msg.textContent="✔ Envoyé ! Rafraîchis la page dans ~1 min.";}
-      ,function(){
-        if(navigator.sendBeacon){navigator.sendBeacon(URL,new Blob([payload],{type:"application/json"}));msg.textContent="✔ Envoyé ! Rafraîchis la page dans ~1 min.";}
-        else msg.textContent="✖ Envoi impossible.";
-      });
+    var payload=JSON.stringify({action:action,pin:p});
+    var done=function(){poll(sentAt);};
+    fetch(URL,{method:"POST",headers:{"Content-Type":"application/json"},body:payload}).then(done,function(){
+      if(navigator.sendBeacon){navigator.sendBeacon(URL,new Blob([payload],{type:"application/json"}));done();}
+      else msg.textContent="✖ Envoi impossible.";
+    });
+    pin.value="";
+  }
+  function poll(sentAt){
+    msg.textContent="Envoyé… réponse dans un instant.";
+    var tries=0;
+    var iv=setInterval(function(){
+      tries++;
+      fetch(STATE+"?t="+Date.now()).then(function(r){return r.json();}).then(function(s){
+        if(new Date(s.timestamp).getTime()>=sentAt-5000){
+          clearInterval(iv);
+          msg.textContent=(s.ok?"✔ ":"✖ ")+s.message;
+          loadLast();
+        }
+      }).catch(function(){});
+      if(tries>15)clearInterval(iv);
+    },4000);
   }
   document.getElementById("btnDone").addEventListener("click",function(){send("done");});
   document.getElementById("btnMissed").addEventListener("click",function(){
     if(confirm("Séance reportée au lendemain ?\n\nOK = reportée au lendemain\nAnnuler = séance annulée")){send("missed_shifted");}
     else if(confirm("Séance annulée ? OK pour confirmer.")){send("missed_cancelled");}
   });
-  fetch("https://raw.githubusercontent.com/Giovan75/coach-10km-dashboard/main/coach-button-state.json?t="+Date.now())
-    .then(function(r){return r.json();})
-    .then(function(s){
-      var lbl={done:"faite",missed_shifted:"reportée au lendemain",missed_cancelled:"annulée"}[s.action]||s.action;
-      var d=new Date(s.timestamp);
-      document.getElementById("coachLast").textContent="Dernier pointage : "+s.date+" ("+lbl+") · "+d.toLocaleString("fr-FR");
-    }).catch(function(){});
 })();
 </script>
 
