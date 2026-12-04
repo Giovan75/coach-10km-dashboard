@@ -72,7 +72,7 @@
 <main>
   <div class="hero">
     <div class="card"><div class="k">Course dans</div><div class="v" id="cd">—</div></div>
-    <div class="card"><div class="k">Fait</div><div class="v">3/15</div></div>
+    <div class="card"><div class="k">Fait</div><div class="v">4/15</div></div>
     <div class="card"><div class="k">Volume S1</div><div class="v">22,8 km</div></div>
   </div>
 
@@ -103,14 +103,15 @@
       <div class="d">Gainage 4×45s · squats 3×15 · fentes 3×12/j · mollets 3×20 · pompes 3×10</div>
       <div class="r">Workout Strava · 33 min · FC 105/129 · conforme au planning</div>
     </div></div>
-    <div class="sess today"><div class="dot run"><span class="d">3</span>DÉC</div><div class="body">
-      <div class="t">VMA courte <span class="pill todo">non fait</span></div>
+    <div class="sess"><div class="dot run"><span class="d">3</span>DÉC</div><div class="body">
+      <div class="t">VMA courte <span class="pill done">fait le 4/12</span></div>
       <div class="d">20 min échauff. + 10×400 m à 3:45–3:50/km (récup 1 min) + 10 min froid</div>
-      <div class="r warn">Non faite le 3 déc — reportée au vendredi 4 : partir moins vite que 3:40, rythme constant 3:45–3:50</div>
+      <div class="r warn">Run du 4 déc : 10,41 km · 58:53 · 5:39/km · FC 158/187 · Effort 149 — structure VMA non identifiable (splits 3:35 à 7:18/km), séance très coûteuse à J-8</div>
     </div></div>
-    <div class="sess"><div class="dot pool"><span class="d">4</span>DÉC</div><div class="body">
-      <div class="t">Piscine – récupération</div>
+    <div class="sess today"><div class="dot pool"><span class="d">4</span>DÉC</div><div class="body">
+      <div class="t">Piscine – récupération <span class="pill late">remplacée</span></div>
       <div class="d">30 min nage facile</div>
+      <div class="r warn">Non faite — créneau occupé par la VMA reportée du 3 déc ; à J-8, récupération stricte ce week-end (repos sam 5), ne pas compenser</div>
     </div></div>
     <div class="sess"><div class="dot rest"><span class="d">5</span>DÉC</div><div class="body">
       <div class="t">Repos</div>
@@ -205,7 +206,7 @@
 <script>
   const race = new Date("2026-12-12T09:00:00Z");
   document.getElementById("cd").textContent = Math.max(0, Math.ceil((race - new Date()) / 86400000)) + " j";
-  document.getElementById("upd").textContent = "Mis à jour le 3 déc. 2026";
+  document.getElementById("upd").textContent = "Mis à jour le 4 déc. 2026";
   const btns = document.querySelectorAll("nav button");
   btns.forEach(b => b.onclick = () => {
     btns.forEach(x => x.classList.toggle("on", x === b));
