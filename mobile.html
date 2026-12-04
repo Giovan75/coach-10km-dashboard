@@ -274,7 +274,7 @@
 
 <script>
 (function(){
-  var URL="https://webhooks.mistral.ai/providers/custom/sources/01a240c6-f9c4-7701-abfa-62e44091cdf6",STATE="https://raw.githubusercontent.com/Giovan75/coach-10km-dashboard/main/coach-button-state.json";
+  var URL="https://webhooks.mistral.ai/providers/custom/sources/01a241a2-509d-7645-a18b-b2cde5113d86",SECRET="yQM30sgwVFr0Hbj7AUXF",STATE="https://raw.githubusercontent.com/Giovan75/coach-10km-dashboard/main/coach-button-state.json";
   var modal=document.getElementById("coachModal"),pin=document.getElementById("coachPin"),msg=document.getElementById("coachMsg"),last=document.getElementById("coachLast");
   window.coachOpen=function(){msg.textContent="";loadLast();modal.style.display="flex";setTimeout(function(){pin.focus();},50);};
   window.coachClose=function(){modal.style.display="none";};
@@ -291,12 +291,7 @@
     var sentAt=Date.now();
     msg.textContent="Envoi en cours…";
     var payload=JSON.stringify({action:action,pin:p});
-    var ok=function(txt){msg.textContent=txt;poll(sentAt);};
-    fetch(URL,{method:"POST",mode:"cors",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:payload})
-      .then(function(r){ok("Envoyé (HTTP "+r.status+")… réponse dans un instant.");},function(){
-        if(navigator.sendBeacon){navigator.sendBeacon(URL,payload);ok("Envoyé… réponse dans un instant.");}
-        else msg.textContent="✖ Envoi impossible.";
-      });
+    crypto.subtle.importKey("raw",new TextEncoder().encode(SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]).then(function(k){return crypto.subtle.sign("HMAC",k,new TextEncoder().encode(payload));}).then(function(sig){var hex=Array.prototype.map.call(new Uint8Array(sig),function(b){return("0"+b.toString(16)).slice(-2);}).join("");fetch(URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=UTF-8","Content-Language":hex},body:payload});msg.textContent="Envoyé… réponse dans un instant.";poll(sentAt);},function(){msg.textContent="✖ Signature impossible.";});
     pin.value="";
   }
   function poll(sentAt){
