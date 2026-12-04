@@ -1,0 +1,34 @@
+[
+  {
+    "id": 75693504906,
+    "resource_state": 2,
+    "name": "Lap 0",
+    "activity": {
+      "id": 21223326759,
+      "id_str": "21223326759",
+      "visibility": "everyone",
+      "resource_state": 1
+    },
+    "athlete": {
+      "id": 36011309,
+      "id_str": "36011309",
+      "resource_state": 1
+    },
+    "elapsed_time": 4356,
+    "moving_time": 3533,
+    "start_date": "2026-12-04T07:42:19Z",
+    "start_date_local": "2026-12-04T08:42:19Z",
+    "distance": 10406.7,
+    "average_speed": 2.95,
+    "max_speed": 13.642,
+    "lap_index": 0,
+    "split": 0,
+    "start_index": 0,
+    "end_index": 3446,
+    "total_elevation_gain": 19.7,
+    "device_watts": false,
+    "average_heartrate": 158.5,
+    "max_heartrate": 187.0,
+    "pace_zone": 1
+  }
+]
