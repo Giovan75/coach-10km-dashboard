@@ -5,6 +5,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Coach 10 km</title>
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Coach 10 km" />
+<meta name="theme-color" content="#0b1220" />
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   :root {
@@ -71,6 +76,7 @@
     <div class="sub">Urban Trail des Lumières · 12 déc. 2026 · objectif ~43:00 · <a href="index.html" style="color:var(--acc)">🖥️ desktop</a></div>
   </div>
   <button id="coachFab" onclick="coachOpen()" title="Pointer ma séance" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:6px 9px;font-size:15px;cursor:pointer;color:inherit">📲</button>
+  <button id="fsBtn" onclick="fsHelp()" title="Plein écran (iPhone)" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:5px 7px;font-size:14px;cursor:pointer;color:inherit;line-height:1">⛶</button>
   <button id="themeBtn" title="Jour / Nuit">🌙</button>
 </header>
 
@@ -214,6 +220,13 @@
 </nav>
 
 <script>
+  function fsHelp(){
+    alert("Plein écran sur iPhone :\n\n1. Bouton Partager (carré avec une flèche ⬆︎)\n2. « Sur l'écran d'accueil »\n3. Ajouter\n\nEnsuite, ouvre le dashboard depuis l'écran d'accueil : il s'affichera en plein écran, sans barres Safari.");
+  }
+  if (window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches) {
+    document.getElementById("fsBtn").style.display = "none";
+  }
+
   const race = new Date("2026-12-12T09:00:00Z");
   document.getElementById("cd").textContent = Math.max(0, Math.ceil((race - new Date()) / 86400000)) + " j";
   document.getElementById("upd").textContent = "Mis à jour le 4 déc. 2026";
