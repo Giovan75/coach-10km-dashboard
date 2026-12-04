@@ -48,6 +48,51 @@
     <div class="card"><div class="k">Volume semaine 1</div><div class="v">22,8 km</div></div>
   </div>
 
+
+  <section>
+    <h2>📲 Pointer ma séance</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <button id="btnDone" style="background:#16a34a;color:#fff;border:none;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer">✅ Séance faite</button>
+      <button id="btnMissed" style="background:#e11d48;color:#fff;border:none;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer">❌ Séance non faite</button>
+      <input id="coachPin" type="password" inputmode="numeric" placeholder="PIN" style="border:1px solid #d1d5db;border-radius:10px;padding:10px 12px;font-size:14px;width:110px">
+    </div>
+    <div id="coachMsg" style="margin-top:8px;font-size:13px;color:#374151"></div>
+    <div id="coachLast" style="margin-top:4px;font-size:12px;color:#6b7280"></div>
+  </section>
+
+<script>
+(function(){
+  var URL="https://webhooks.mistral.ai/providers/custom/sources/01a240c6-f9c4-7701-abfa-62e44091cdf6";
+  var pin=document.getElementById("coachPin"),msg=document.getElementById("coachMsg");
+  try{pin.value=localStorage.getItem("coach_pin")||"";}catch(e){}
+  function send(action){
+    var p=(pin.value||"").trim();
+    if(!p){msg.textContent="Entre ton PIN.";return;}
+    try{localStorage.setItem("coach_pin",p);}catch(e){}
+    var payload=JSON.stringify({action:action,pin:p});
+    msg.textContent="Envoi en cours…";
+    fetch(URL,{method:"POST",headers:{"Content-Type":"application/json"},body:payload})
+      .then(function(){msg.textContent="✔ Envoyé ! Rafraîchis la page dans ~1 min.";}
+      ,function(){
+        if(navigator.sendBeacon){navigator.sendBeacon(URL,new Blob([payload],{type:"application/json"}));msg.textContent="✔ Envoyé ! Rafraîchis la page dans ~1 min.";}
+        else msg.textContent="✖ Envoi impossible.";
+      });
+  }
+  document.getElementById("btnDone").addEventListener("click",function(){send("done");});
+  document.getElementById("btnMissed").addEventListener("click",function(){
+    if(confirm("Séance reportée au lendemain ?\n\nOK = reportée au lendemain\nAnnuler = séance annulée")){send("missed_shifted");}
+    else if(confirm("Séance annulée ? OK pour confirmer.")){send("missed_cancelled");}
+  });
+  fetch("https://raw.githubusercontent.com/Giovan75/coach-10km-dashboard/main/coach-button-state.json?t="+Date.now())
+    .then(function(r){return r.json();})
+    .then(function(s){
+      var lbl={done:"faite",missed_shifted:"reportée au lendemain",missed_cancelled:"annulée"}[s.action]||s.action;
+      var d=new Date(s.timestamp);
+      document.getElementById("coachLast").textContent="Dernier pointage : "+s.date+" ("+lbl+") · "+d.toLocaleString("fr-FR");
+    }).catch(function(){});
+})();
+</script>
+
   <section>
     <h2>📅 Planning & réalisé</h2>
     <table>
