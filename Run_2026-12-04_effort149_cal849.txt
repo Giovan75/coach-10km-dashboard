@@ -1,4 +1,4 @@
-Seance: Run
+Seance: Run – VMA courte (10x400 m)
 Date: 2026-12-04T08:42:19Z
 Distance: 10.41 km
 Temps de deplacement: 3533 s
