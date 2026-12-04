@@ -162,10 +162,9 @@
       <div class="t">Repos</div>
     </div></div>
     <div class="sess"><div class="dot run"><span class="d">6</span>DÉC</div><div class="body">
-      <div class="t">Allure course <span class="pill todo">non fait</span></div>
+      <div class="t">Allure course</div>
       <div class="d">15 min échauff. + 4 km continu à 4:15–4:18/km + 10 min froid</div>
-    
-      <div class="r">Non faite -- reportée au lendemain (pointer le dashboard)</div></div></div>
+    </div></div>
     <div class="sess"><div class="dot pool"><span class="d">7</span>DÉC</div><div class="body">
       <div class="t">Piscine – récupération</div>
       <div class="d">30 min nage souple</div>
@@ -252,7 +251,7 @@
 <script>
   const race = new Date("2026-12-12T09:00:00Z");
   document.getElementById("cd").textContent = Math.max(0, Math.ceil((race - new Date()) / 86400000)) + " j";
-  document.getElementById("upd").textContent = "Mis à jour le 6 déc.";
+  document.getElementById("upd").textContent = "Mis à jour le 4 déc. 2026";
   const btns = document.querySelectorAll("nav button");
   btns.forEach(b => b.onclick = () => {
     btns.forEach(x => x.classList.toggle("on", x === b));
