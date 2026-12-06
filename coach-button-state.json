@@ -2,6 +2,6 @@
   "date": "2026-12-06",
   "action": "done",
   "ok": false,
-  "message": "PIN invalide : action ignorée",
-  "timestamp": "2026-12-06T21:16:03.227117+00:00"
+  "message": "Appareil non reconnu : action ignorée",
+  "timestamp": "2026-12-06T21:32:04.144254+00:00"
 }
