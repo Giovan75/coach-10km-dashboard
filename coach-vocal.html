@@ -136,14 +136,6 @@
     <input id="ttsPin" type="password" inputmode="numeric" placeholder="PIN (comme dashboard)" style="flex:1; min-width:120px; background:var(--card); border:1px solid var(--border); color:var(--txt); border-radius:10px; padding:10px; font:inherit">
   </div>
   <div id="ttsStatus" style="font-size:11.5px; color:var(--mut); margin-top:6px"></div>
-  <div class="k" style="margin-top:12px">👦 Voix perso (clonage)</div>
-  <div id="cloneRow" style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap">
-    <button id="recBtn" class="mode" style="flex:1; min-width:120px">⏺ Enregistrer 20-30 s</button>
-    <label class="mode" style="flex:1; min-width:120px; text-align:center; cursor:pointer">📁 Fichier audio<input id="cloneFile" type="file" accept="audio/*" style="display:none"></label>
-  </div>
-  <audio id="clonePreview" controls style="width:100%; margin-top:8px; display:none"></audio>
-  <button id="cloneGo" class="mode" style="width:100%; margin-top:8px; display:none">🧬 Créer la voix (fils)</button>
-  <div id="cloneStatus" style="font-size:11.5px; color:var(--mut); margin-top:6px">Au calme, une seule voix, sans musique de fond. Son accord est nécessaire pour cloner sa voix.</div>
 </div>
 
 <button class="big" id="startBtn">▶︎ Démarrer</button>
@@ -532,116 +524,6 @@
     ttsStatusEl.textContent = pinEl.value.trim() ? "Voix naturelle active (code mémorisé pour la session)" : "";
   });
   voiceEl.addEventListener("change", function(){ localStorage.setItem("coachTtsVoice", voiceEl.value); });
-
-  // ---------- Voix clonée (fils) : enregistrement + envoi au worker ----------
-  const VOICES_JSON = "https://raw.githubusercontent.com/Giovan75/coach-10km-dashboard/main/tts/voices.json";
-  const cloneStatus = document.getElementById("cloneStatus");
-  const clonePreview = document.getElementById("clonePreview");
-  const cloneGo = document.getElementById("cloneGo");
-  let cloneBlob = null, cloneName = "fils.mp4";
-  function fileToB64(blob){
-    return new Promise(function(res, rej){
-      const fr = new FileReader();
-      fr.onload = function(){ res(fr.result.split(",")[1] || ""); };
-      fr.onerror = rej;
-      fr.readAsDataURL(blob);
-    });
-  }
-  async function signAndSend(payload){
-    const body = JSON.stringify(payload);
-    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(TTS_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-    const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body));
-    const hex = Array.prototype.map.call(new Uint8Array(sig), b => ("0" + b.toString(16)).slice(-2)).join("");
-    await fetch(TTS_HOOK, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=UTF-8", "Content-Language": hex }, body: body });
-  }
-  async function loadClonedVoices(preselectNew){
-    try {
-      const r = await fetch(VOICES_JSON + "?t=" + Date.now(), { cache: "no-store" });
-      if (!r.ok) return;
-      const voices = await r.json();
-      Array.from(voiceEl.options).forEach(o => { if (o.dataset.cloned) o.remove(); });
-      (voices || []).forEach(function(v, i){
-        const o = document.createElement("option");
-        o.value = v.id; o.textContent = "👦 " + (v.name || "Voix clonée " + (i + 1));
-        o.dataset.cloned = "1";
-        voiceEl.appendChild(o);
-      });
-      if (preselectNew && voices && voices.length){
-        const last = voices[voices.length - 1];
-        voiceEl.value = last.id;
-        localStorage.setItem("coachTtsVoice", last.id);
-        localStorage.setItem("coachTtsKnownVoice", last.id);
-      }
-    } catch(e){}
-  }
-  loadClonedVoices(false);
-  function haveClone(){
-    cloneGo.style.display = cloneBlob ? "block" : "none";
-    clonePreview.style.display = cloneBlob ? "block" : "none";
-    if (cloneBlob){
-      clonePreview.src = URL.createObjectURL(cloneBlob);
-      cloneStatus.textContent = "Enregistrement prêt (" + Math.round(cloneBlob.size / 1024) + " Ko). Écoute-le puis crée la voix.";
-    }
-  }
-  // Enregistrement direct sur la page (Safari iOS OK)
-  let mediaRec = null, recChunks = [], recTimer = null;
-  document.getElementById("recBtn").addEventListener("click", async function(){
-    if (mediaRec && mediaRec.state === "recording"){ mediaRec.stop(); return; }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mediaRec = new MediaRecorder(stream);
-      recChunks = [];
-      mediaRec.ondataavailable = function(e){ if (e.data && e.data.size) recChunks.push(e.data); };
-      mediaRec.onstop = function(){
-        clearTimeout(recTimer);
-        stream.getTracks().forEach(t => t.stop());
-        document.getElementById("recBtn").textContent = "⏺ Enregistrer 20-30 s";
-        cloneBlob = new Blob(recChunks, { type: mediaRec.mimeType || "audio/mp4" });
-        cloneName = "fils." + ((mediaRec.mimeType || "audio/mp4").split("/")[1] || "mp4").split(";")[0];
-        haveClone();
-      };
-      mediaRec.start();
-      this.textContent = "⏹ Arrêter l'enregistrement";
-      cloneStatus.textContent = "🔴 Enregistrement en cours… parle au calme 20 à 30 secondes, puis arrête.";
-      recTimer = setTimeout(function(){ if (mediaRec && mediaRec.state === "recording") mediaRec.stop(); }, 60000);
-    } catch(e){ cloneStatus.textContent = "⚠️ Micro indisponible : utilise plutôt 📁 Fichier audio."; }
-  });
-  document.getElementById("cloneFile").addEventListener("change", function(e){
-    const f = (e.target.files || [])[0];
-    if (!f) return;
-    cloneBlob = f;
-    cloneName = f.name || "fils.mp3";
-    haveClone();
-  });
-  cloneGo.addEventListener("click", async function(){
-    const pin = (pinEl.value || "").trim();
-    if (!pin){ cloneStatus.textContent = "Entre ton code PIN d'abord."; return; }
-    if (!cloneBlob) return;
-    sessionStorage.setItem("coachTtsPin", pin);
-    cloneGo.disabled = true;
-    cloneStatus.textContent = "⏳ Envoi de l'enregistrement et clonage de la voix (jusqu'à 1 min)…";
-    try {
-      const b64 = await fileToB64(cloneBlob);
-      await signAndSend({ action: "clone_voice", pin: pin, name: "Fils", audio: b64, filename: cloneName });
-      // on sonde voices.json jusqu'à voir apparaître la voix
-      for (let i = 0; i < 40; i++){
-        await new Promise(r => setTimeout(r, 2000));
-        const r = await fetch(VOICES_JSON + "?t=" + Date.now(), { cache: "no-store" });
-        if (r.ok){
-          const voices = await r.json();
-          if (voices && voices.some(v => v.name === "Fils")){
-            await loadClonedVoices(true);
-            cloneStatus.textContent = "🧬 Voix créée ✔︎ Elle est sélectionnée : appuie sur 🔊 Test voix.";
-            ttsStatusEl.textContent = "👦 Voix du fils active.";
-            cloneGo.disabled = false;
-            return;
-          }
-        }
-      }
-      cloneStatus.textContent = "⚠️ Voix pas encore visible : vérifie le PIN et réessaie.";
-    } catch(e){ cloneStatus.textContent = "⚠️ Erreur : " + e.message; }
-    cloneGo.disabled = false;
-  });
   function ttsId(txt, voice){
     let h = 5381;
     const s = voice + "|" + txt;
