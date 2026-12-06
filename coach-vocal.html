@@ -67,10 +67,9 @@
 
 <div class="card" id="musicCard">
   <div class="k">🎵 Musique (jouée par le coach)</div>
-  <input type="file" id="musicFiles" accept="audio/*" multiple style="width:100%; margin-top:8px" />
   <div id="musicRow" style="display:flex; align-items:center; gap:10px; margin-top:10px">
     <button id="musicBtn" style="background:var(--card); border:1px solid var(--border); color:var(--txt); border-radius:10px; padding:8px 12px; font:inherit; cursor:pointer">▶︎</button>
-    <span id="trackName" style="flex:1; font-size:13px; color:var(--mut); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">Aucune musique chargée</span>
+    <span id="trackName" style="flex:1; font-size:13px; color:var(--mut); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">Rien en lecture — webradio, podcast ou YouTube Music</span>
   </div>
   <div class="k" style="margin-top:12px">📡 Ou un flux stream (webradio)</div>
   <div id="streamRow" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px">
@@ -131,9 +130,9 @@
 </div>
 
 <div class="warnbox">
-  🎵 <b>Musique + voix</b> : charge des morceaux (MP3/M4A) depuis l'app <b>Fichiers</b>, ou lance une webradio (FIP &amp; co, ou toute URL de flux audio). La musique est jouée par le coach : à chaque message, elle <b>se coupe</b>, la voix parle, puis le <b>son remonte</b> automatiquement à la fin du message. Une page web ne peut pas contrôler le volume d'une autre page ou app (Monochrome, Octave, Spotify…) : c'est une isolation de sécurité du navigateur, donc la lecture doit venir du coach pour que le ducking fonctionne.<br><br>
+  🎵 <b>Musique + voix</b> : lance une webradio (FIP &amp; co, ou toute URL de flux audio), un podcast ou un morceau YouTube Music. La musique est jouée par le coach : à chaque message, elle <b>se coupe</b>, la voix parle, puis le <b>son remonte</b> automatiquement à la fin du message. Une page web ne peut pas contrôler le volume d'une autre page ou app (Monochrome, Octave, Spotify…) : c'est une isolation de sécurité du navigateur, donc la lecture doit venir du coach pour que le ducking fonctionne.<br><br>
   🔒 <b>Écran verrouillé</b> : au démarrage, un audio silencieux bouclé maintient la session active : le GPS et le coach continuent écran éteint et en poche, l'écran de verrouillage affiche la séance en cours. La musique du coach tourne aussi écran verrouillé.<br><br>
-  🎙️ <b>Podcasts</b> : appuie sur un show (Mandale, After Foot, Jablife, RMC Fighter Club, Recto-Verso, C politique, C ce soir), le coach interroge le flux RSS et affiche les 2 derniers épisodes : appuie sur ▶︎ et l'épisode se joue avec le même ducking. Les épisodes sont chargés en direct : toujours les plus récents au moment de la sortie. (Fichiers, streams et podcasts se valent en course : un seul lecteur, un seul ducking.)<br><br>
+  🎙️ <b>Podcasts</b> : appuie sur un show (After Foot, RMC Fighter Club, C politique, C ce soir), le coach interroge le flux RSS via son serveur et affiche les 2 derniers épisodes : appuie sur ▶︎ et l'épisode se joue avec le même ducking. Les épisodes sont chargés en direct : toujours les plus récents au moment de la sortie. (Streams, podcasts et YouTube Music se valent en course : un seul lecteur, un seul ducking.)<br><br>
   📺 <b>YouTube / YouTube Music</b> : deux modes. <b>Audio seul (recommandé)</b> : cherche un titre ou charge une playlist YouTube Music — le coach résout le flux audio (via des instances Piped, comme le client ytify) et le joue dans son propre lecteur : <b>écran verrouillé OK, ducking OK</b>. C'est du streaming pur, rien à télécharger. <b>Vidéo</b> : lecteur YouTube intégré, mais il exige l'écran allumé. Les instances communautaires peuvent parfois tomber : le coach en essaie 5 d'affilée.<br><br>
   📱 Avant de partir : appuie sur <b>🔊 Test voix</b>, lance ta musique ou ton épisode, puis <b>Démarrer</b>. Le coach parle avec la voix naturelle <b>Camille</b> : les messages des séances sont déjà préparés, et le téléphone mémorise chaque message entendu pour la prochaine sortie. Test complet mardi en échauffement avant de t'y fier en course.
 </div>
@@ -186,6 +185,14 @@
         return;
       }
     }
+    trackEl.textContent = "🔄 Nouvelle tentative de flux pour " + e.name.slice(0, 34) + "…";
+    e.candidates = await resolveYtmAudioCandidates(e.vid);
+    for (let i = 0; i < (e.candidates || []).length; i++){
+      if (await tryPlayUrl(e.candidates[i])){
+        trackEl.textContent = "🎧 " + e.name.slice(0, 60);
+        return;
+      }
+    }
     trackEl.textContent = "⚠️ Lecture impossible (" + e.name.slice(0, 34) + ") : morceau suivant";
     setTimeout(nextTrack, 2000);
   }
@@ -210,13 +217,8 @@
       music.play().catch(function(){ done(false); });
     });
   }
-  document.getElementById("musicFiles").addEventListener("change", function(e){
-    playlist = Array.from(e.target.files || []).map(f => ({name: f.name.replace(/\.[^.]+$/, ""), url: URL.createObjectURL(f)}));
-    trackIdx = -1;
-    document.getElementById("trackName").textContent = playlist.length ? playlist.length + " morceaux chargés — ▶︎ pour lancer" : "Aucune musique chargée";
-  });
   document.getElementById("musicBtn").addEventListener("click", function(){
-    // marche pour tout : fichiers, webradio, podcasts, YouTube Music
+    // marche pour tout : webradio, podcasts, YouTube Music
     if (!playlist.length && !music.src) return;
     musicWanted = !musicWanted;
     this.textContent = musicWanted ? "⏸" : "▶︎";
@@ -249,22 +251,30 @@
 
   // ---------- Podcasts : derniers épisodes ----------
   const PODCASTS = [
-    { n:"Mandale", f:["https://feeds.podcastics.com/podcastics/podcasts/rss/6520_4411d8"] },
-    { n:"After Foot", f:["https://rmc.bfmtv.com/rss/podcasts/after-foot/", "https://rmc.bfmtv.com/rss/podcasts/after-foot.xml"] },
-    { n:"Jablife", f:["https://feeds.acast.com/jab-life"] },
+    { n:"After Foot", f:["https://rmcsport.bfmtv.com/rss-edito/replay-emissions/after-foot/podcast/", "https://rmc.bfmtv.com/rss/podcasts/after-foot/"] },
     { n:"RMC Fighter Club", f:["https://rmc.bfmtv.com/rss/podcasts/rmc-fighter-club/", "https://rmc.bfmtv.com/rss/podcasts/rmc-fighter-club.xml"] },
-    { n:"Recto-Verso", f:["https://www.radiofrance.fr/franceinter/podcasts/recto-verso/rss", "https://www.franceinter.fr/podcasts/recto-verso.xml"] },
     { n:"C politique", f:["https://feeds.audiomeans.fr/feed/bf4142a5-7a30-48eb-9b2f-03adc7a148b9.xml"] },
     { n:"C ce soir", f:["https://feeds.audiomeans.fr/feed/885983b1-bf7d-40e8-8898-a870e121ffa3.xml"] }
   ];
   function parseRss(t){
     const doc = new DOMParser().parseFromString(t, "text/xml");
     return Array.from(doc.querySelectorAll("item")).slice(0, 2).map(function(it){
-      const enc = it.querySelector("enclosure");
+      // cherche une enclosure AUDIO (certaines feeds mettent une image en enclosure)
+      let u = "";
+      Array.from(it.querySelectorAll("enclosure")).some(function(en){
+        const ty = en.getAttribute("type") || "";
+        const ur = en.getAttribute("url") || "";
+        if (ty.indexOf("audio") >= 0 || /\.(mp3|m4a)(\?|$)/i.test(ur)){ u = ur; return true; }
+        return false;
+      });
+      if (!u) {
+        const m = (it.textContent || "").match(/https?:\/\/[^"' ]+\.(mp3|m4a)/);
+        if (m) u = m[0];
+      }
       return {
         t: (it.querySelector("title") || {}).textContent || "?",
         d: ((it.querySelector("pubDate") || {}).textContent || "").slice(0, 16),
-        u: enc ? (enc.getAttribute("url") || "") : ""
+        u: u
       };
     });
   }
@@ -288,18 +298,19 @@
     const hex = Array.prototype.map.call(new Uint8Array(sig), b => ("0" + b.toString(16)).slice(-2)).join("");
     await fetch(TTS_HOOK, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=UTF-8", "Content-Language": hex }, body: payload });
   }
-  async function fetchFeedViaServer(url){
+  async function fetchFeedViaServer(url, alts){
     // le worker récupère le flux RSS côté serveur (pas de blocage CORS ni de proxy capricieux)
+    // il essaie chaque URL fournie et écrit le résultat dans tts/podcast-<id>.json
     let h = 5381;
     for (let i = 0; i < url.length; i++) h = ((h << 5) + h + url.charCodeAt(i)) >>> 0;
-    const pid = "podcast-" + h.toString(16);
+    const pid = h.toString(16);
     try { const c = sessionStorage.getItem("coachPod:" + pid); if (c) return JSON.parse(c); } catch(e){}
     podStatus.textContent = "Chargement via le serveur…";
-    try { await signedHookPost(JSON.stringify({ action: "podcast", url: url, id: pid })); } catch(e){}
+    try { await signedHookPost(JSON.stringify({ action: "podcast", urls: [url].concat(alts || []), id: pid })); } catch(e){}
     for (let i = 0; i < 18; i++){
       await new Promise(r => setTimeout(r, i < 3 ? 1500 : 2000));
       try {
-        const r = await fetch(TTS_RAW + "podcast-" + pid.slice(8) + ".json?t=" + Date.now(), { cache: "no-store" });
+        const r = await fetch(TTS_RAW + "podcast-" + pid + ".json?t=" + Date.now(), { cache: "no-store" });
         if (r.ok){
           const eps = await r.json();
           if (eps && eps.length){
@@ -311,13 +322,15 @@
     }
     return null;
   }
-  async function fetchFeed(url){
-    const viaServer = await fetchFeedViaServer(url);
+  async function fetchFeed(url, alts){
+    const viaServer = await fetchFeedViaServer(url, alts);
     if (viaServer && viaServer.length) return viaServer;
-    const t = await fetchTextVia(url);
-    if (t){
-      const eps = parseRss(t);
-      if (eps && eps.length) return eps;
+    for (const u of [url].concat(alts || [])){
+      const t = await fetchTextVia(u);
+      if (t){
+        const eps = parseRss(t);
+        if (eps && eps.length) return eps;
+      }
     }
     try {
       const r2 = await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(url));
@@ -349,7 +362,7 @@
       document.querySelectorAll("#podRow .mode").forEach(function(x){ x.classList.toggle("on", x === b); });
       podList.innerHTML = ""; podStatus.textContent = "Chargement des derniers épisodes…";
       let eps = null;
-      for (const f of p.f) { eps = await fetchFeed(f); if (eps && eps.length) break; }
+      eps = await fetchFeed(p.f[0], p.f.slice(1));
       if (!eps || !eps.length) { podStatus.textContent = "⚠️ Flux introuvable pour " + p.n; return; }
       podStatus.textContent = p.n + " · " + (eps[0].d || "") + " — appuie sur un épisode :";
       eps.forEach(function(ep){
@@ -357,7 +370,8 @@
         d.style.cssText = "display:flex;gap:8px;align-items:center;margin-top:8px";
         const btn = document.createElement("button");
         btn.className = "mode"; btn.textContent = "▶︎"; btn.style.flex = "0 0 auto";
-        btn.addEventListener("click", function(){ playEpisode(ep.u, ep.t); });
+        if (ep.u) btn.addEventListener("click", function(){ playEpisode(ep.u, ep.t); });
+        else { btn.textContent = "⚠︎"; btn.disabled = true; btn.style.opacity = 0.5; }
         const lab = document.createElement("span");
         lab.style.cssText = "flex:1;font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
         lab.textContent = ep.t + (ep.d ? " · " + ep.d : "");
@@ -386,13 +400,26 @@
     return null;
   }
   async function resolveYtmAudioCandidates(vid){
-    const j = await piped("/streams/" + vid);
-    if (!j || !j.audioStreams) return [];
-    // Safari iOS : mp4 audio ou HLS natif en priorité (pas d'opus/webm), trié par débit
-    return j.audioStreams
-      .filter(x => (x.mimeType || "").indexOf("mp4") >= 0 || (x.url || "").indexOf("m3u8") >= 0)
-      .sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0))
-      .map(x => x.url);
+    // interroge jusqu'à 3 instances Piped et cumule leurs flux :
+    // si le proxy d'une instance est mort, celui d'une autre peut marcher
+    const urls = [];
+    const seen = new Set();
+    for (const base of PIPED){
+      if (urls.length >= 4) break;
+      try {
+        const r = await fetch(base + "/streams/" + vid);
+        if (!r.ok) continue;
+        const j = await r.json();
+        if (!j || !j.audioStreams) continue;
+        for (const s of j.audioStreams){
+          // Safari iOS : mp4 audio ou HLS natif en priorité (pas d'opus/webm)
+          if (((s.mimeType || "").indexOf("mp4") >= 0 || (s.url || "").indexOf("m3u8") >= 0) && s.url && !seen.has(s.url)){
+            seen.add(s.url); urls.push(s.url);
+          }
+        }
+      } catch(e){}
+    }
+    return urls;
   }
   const ytmStatus = document.getElementById("ytmStatus");
   function ytmRow(item, container){
