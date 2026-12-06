@@ -32,9 +32,8 @@
   #controls { display:flex; gap:8px; margin-top:8px; }
   #controls button { flex:1; background:var(--card); border:1px solid var(--border); color:var(--txt); border-radius:12px; padding:12px; font:inherit; font-weight:600; cursor:pointer; }
   .warnbox { background:#2a230d; border:1px solid #574a17; border-radius:12px; padding:10px 12px; font-size:12.5px; margin-top:12px; line-height:1.55; }
-  #duckRow { display:flex; gap:8px; margin-top:10px; }
   .mode { flex:1; background:var(--card); border:1px solid var(--border); color:var(--txt); border-radius:12px; padding:10px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
-  .mode.on { border-color:var(--acc); box-shadow:0 0 0 1px var(--acc); }
+  .mode.on { background:#16a34a; color:#fff; border-color:#16a34a; box-shadow:0 0 0 1px #16a34a; }
   .legend { font-size:12px; color:var(--mut); line-height:1.7; margin-top:8px; }
   select, input { background:var(--card); border:1px solid var(--border); color:var(--txt); border-radius:10px; padding:10px; font:inherit; }
   #customRow { display:none; gap:8px; margin-top:10px; }
@@ -64,10 +63,6 @@
     <span>Temps <b id="time">0:00</b></span>
     <span>Audio <b id="voiceState">voix</b></span>
   </div>
-  <div id="duckRow">
-    <button class="mode on" data-d="duck">🎵 Baisser pendant la voix</button>
-    <button class="mode" data-d="cut">⏸ Couper pendant la voix</button>
-  </div>
 </div>
 
 <div class="card" id="musicCard">
@@ -76,7 +71,6 @@
   <div id="musicRow" style="display:flex; align-items:center; gap:10px; margin-top:10px">
     <button id="musicBtn" style="background:var(--card); border:1px solid var(--border); color:var(--txt); border-radius:10px; padding:8px 12px; font:inherit; cursor:pointer">▶︎</button>
     <span id="trackName" style="flex:1; font-size:13px; color:var(--mut); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">Aucune musique chargée</span>
-    <input type="range" id="musicVol" min="0" max="100" value="80" style="width:110px" />
   </div>
   <div class="k" style="margin-top:12px">📡 Ou un flux stream (webradio)</div>
   <div id="streamRow" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px">
@@ -96,15 +90,6 @@
   <div id="podRow" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px"></div>
   <div id="podList" style="margin-top:10px"></div>
   <div id="podStatus" style="font-size:12px; color:var(--mut); margin-top:6px"></div>
-</div>
-
-<div class="card" id="ytCard" style="margin-top:12px">
-  <div class="k">📺 YouTube / YouTube Music (mode écran allumé)</div>
-  <div style="display:flex; gap:8px; margin-top:10px">
-    <input id="ytUrl" type="url" placeholder="Lien YouTube (vidéo ou playlist)" style="flex:1">
-    <button id="ytGo" class="mode" style="flex:0 0 auto">Charger</button>
-  </div>
-  <div id="ytPlayer" style="margin-top:10px"></div>
 </div>
 
 <div class="card" id="ytmCard" style="margin-top:12px">
@@ -158,7 +143,7 @@
 <script>
 (function(){
   // ---------- Voix + musique intégrée avec ducking ----------
-  let voiceOn = true, voiceUnlocked = false, duckMode = "duck";
+  let voiceOn = true, voiceUnlocked = false;
   const synth = window.speechSynthesis;
 
   // Lecteur musique de la page : c'est LA condition pour pouvoir baisser
@@ -175,20 +160,55 @@
   async function playCurrentTrack(){
     if (!playlist.length || trackIdx < 0) return;
     const e = playlist[trackIdx];
-    document.getElementById("trackName").textContent = e.name;
+    const trackEl = document.getElementById("trackName");
+    trackEl.textContent = (e.yt ? "🎧 " : "") + e.name.slice(0, 55) + " — connexion…";
     if (!e.url && e.vid){
-      document.getElementById("trackName").textContent = e.name + " — résolution du flux…";
-      e.url = await resolveYtmAudio(e.vid);
-      if (!e.url){
-        document.getElementById("trackName").textContent = "⚠️ Flux introuvable : " + e.name + " (épisode suivant)";
-        setTimeout(nextTrack, 2000);
+      e.candidates = await resolveYtmAudioCandidates(e.vid);
+      if (!e.candidates.length){
+        trackEl.textContent = "⚠️ Flux introuvable : " + e.name.slice(0, 40) + " (morceau suivant)";
+        setTimeout(nextTrack, 2500);
         return;
       }
     }
-    music.src = e.url;
-    music.volume = +document.getElementById("musicVol").value / 100;
-    document.getElementById("trackName").textContent = (e.yt ? "🎧 " : "") + e.name.slice(0, 60);
-    music.play().catch(function(){ document.getElementById("trackName").textContent = "⚠️ Lecture impossible : " + e.name.slice(0, 40); });
+    if (e.url){
+      // fichier local ou flux déjà résolu
+      music.src = e.url;
+      music.volume = 1;
+      trackEl.textContent = (e.yt ? "🎧 " : "") + e.name.slice(0, 60);
+      music.play().catch(function(){ trackEl.textContent = "⚠️ Lecture impossible : " + e.name.slice(0, 40); });
+      return;
+    }
+    // streaming YouTube Music : essaie plusieurs flux jusqu'à ce qu'un démarre
+    for (let i = 0; i < (e.candidates || []).length; i++){
+      trackEl.textContent = "🎧 " + e.name.slice(0, 48) + " — flux " + (i + 1) + "/" + e.candidates.length + "…";
+      if (await tryPlayUrl(e.candidates[i])){
+        trackEl.textContent = "🎧 " + e.name.slice(0, 60);
+        return;
+      }
+    }
+    trackEl.textContent = "⚠️ Lecture impossible (" + e.name.slice(0, 34) + ") : morceau suivant";
+    setTimeout(nextTrack, 2000);
+  }
+  function tryPlayUrl(url){
+    return new Promise(function(res){
+      let settled = false;
+      const done = function(v){
+        if (settled) return;
+        settled = true;
+        music.removeEventListener("timeupdate", ok);
+        music.removeEventListener("error", ko);
+        clearTimeout(to);
+        res(v);
+      };
+      const ok = function(){ done(true); };
+      const ko = function(){ done(false); };
+      const to = setTimeout(function(){ done(false); }, 6000);
+      music.addEventListener("timeupdate", ok);
+      music.addEventListener("error", ko);
+      music.src = url;
+      music.volume = 1;
+      music.play().catch(function(){ done(false); });
+    });
   }
   document.getElementById("musicFiles").addEventListener("change", function(e){
     playlist = Array.from(e.target.files || []).map(f => ({name: f.name.replace(/\.[^.]+$/, ""), url: URL.createObjectURL(f)}));
@@ -205,9 +225,6 @@
       else music.play().catch(function(){});
     } else music.pause();
   });
-  document.getElementById("musicVol").addEventListener("input", function(){
-    if (!duckingNow) music.volume = +this.value / 100;
-  });
   // Flux stream (webradio) : joué par le même lecteur, ducking identique
   let streamName = null;
   function playStream(url, name){
@@ -215,7 +232,7 @@
     musicWanted = true;
     document.getElementById("musicBtn").textContent = "⏸";
     music.src = url;
-    music.volume = +document.getElementById("musicVol").value / 100;
+    music.volume = 1;
     document.getElementById("trackName").textContent = "📡 " + streamName;
     music.play().catch(function(){ document.getElementById("trackName").textContent = "⚠️ Flux indisponible"; });
   }
@@ -265,7 +282,38 @@
     }
     return null;
   }
+  async function signedHookPost(payload){
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(TTS_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
+    const hex = Array.prototype.map.call(new Uint8Array(sig), b => ("0" + b.toString(16)).slice(-2)).join("");
+    await fetch(TTS_HOOK, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=UTF-8", "Content-Language": hex }, body: payload });
+  }
+  async function fetchFeedViaServer(url){
+    // le worker récupère le flux RSS côté serveur (pas de blocage CORS ni de proxy capricieux)
+    let h = 5381;
+    for (let i = 0; i < url.length; i++) h = ((h << 5) + h + url.charCodeAt(i)) >>> 0;
+    const pid = "podcast-" + h.toString(16);
+    try { const c = sessionStorage.getItem("coachPod:" + pid); if (c) return JSON.parse(c); } catch(e){}
+    podStatus.textContent = "Chargement via le serveur…";
+    try { await signedHookPost(JSON.stringify({ action: "podcast", url: url, id: pid })); } catch(e){}
+    for (let i = 0; i < 18; i++){
+      await new Promise(r => setTimeout(r, i < 3 ? 1500 : 2000));
+      try {
+        const r = await fetch(TTS_RAW + "podcast-" + pid.slice(8) + ".json?t=" + Date.now(), { cache: "no-store" });
+        if (r.ok){
+          const eps = await r.json();
+          if (eps && eps.length){
+            try { sessionStorage.setItem("coachPod:" + pid, JSON.stringify(eps)); } catch(e){}
+            return eps;
+          }
+        }
+      } catch(e){}
+    }
+    return null;
+  }
   async function fetchFeed(url){
+    const viaServer = await fetchFeedViaServer(url);
+    if (viaServer && viaServer.length) return viaServer;
     const t = await fetchTextVia(url);
     if (t){
       const eps = parseRss(t);
@@ -289,7 +337,7 @@
     musicWanted = true;
     document.getElementById("musicBtn").textContent = "⏸";
     music.src = url;
-    music.volume = +document.getElementById("musicVol").value / 100;
+    music.volume = 1;
     document.getElementById("trackName").textContent = "🎙️ " + title.slice(0, 60);
     music.play().catch(function(){ document.getElementById("trackName").textContent = "⚠️ Épisode indisponible"; });
   }
@@ -319,13 +367,6 @@
     });
     podRow.appendChild(b);
   });
-  document.querySelectorAll("#duckRow .mode").forEach(b => {
-    b.addEventListener("click", () => {
-      duckMode = b.dataset.d;
-      document.querySelectorAll("#duckRow .mode").forEach(x => x.classList.toggle("on", x === b));
-    });
-  });
-
   let duckingNow = false, duckRestoreTimer = null;
   // ---------- YouTube Music en audio : flux résolu via instances Piped ----------
   const PIPED = [
@@ -344,14 +385,14 @@
     }
     return null;
   }
-  async function resolveYtmAudio(vid){
+  async function resolveYtmAudioCandidates(vid){
     const j = await piped("/streams/" + vid);
-    if (!j || !j.audioStreams) return null;
-    const s = j.audioStreams;
-    const m4a = s.find(x => (x.mimeType || "").indexOf("mp4") >= 0);
-    const hls = s.find(x => (x.url || "").indexOf("m3u8") >= 0);
-    const pick = m4a || hls; // Safari iOS : mp4 audio ou HLS natif (pas d'opus/webm)
-    return pick ? pick.url : null;
+    if (!j || !j.audioStreams) return [];
+    // Safari iOS : mp4 audio ou HLS natif en priorité (pas d'opus/webm), trié par débit
+    return j.audioStreams
+      .filter(x => (x.mimeType || "").indexOf("mp4") >= 0 || (x.url || "").indexOf("m3u8") >= 0)
+      .sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0))
+      .map(x => x.url);
   }
   const ytmStatus = document.getElementById("ytmStatus");
   function ytmRow(item, container){
@@ -447,85 +488,53 @@
   });
   renderSavedPls();
 
-  // ---------- YouTube : lecteur intégré, volume contrôlable (ducking possible) ----------
-  let ytPlayer = null, ytActive = false, ytVol = 80, ytWasPlaying = false;
-  function ytDuck(){
-    if (!ytPlayer || !ytActive || !ytPlayer.getVolume) return;
-    try {
-      ytVol = ytPlayer.getVolume();
-      ytWasPlaying = ytPlayer.getPlayerState() === 1;
-      ytPlayer.setVolume(duckMode === "cut" ? 0 : Math.min(ytVol, 8));
-    } catch(e){}
-  }
-  function ytUnduck(){
-    if (!ytPlayer || !ytActive || !ytPlayer.setVolume) return;
-    try {
-      ytPlayer.setVolume(ytVol);
-      if (ytWasPlaying) ytPlayer.playVideo();
-    } catch(e){}
-  }
-  document.getElementById("ytGo").addEventListener("click", function(){
-    const u = document.getElementById("ytUrl").value.trim();
-    if (!u) return;
-    let q = null;
-    try { const url = new URL(u); q = { v: url.searchParams.get("v"), list: url.searchParams.get("list") }; } catch(e){}
-    if (!q) return;
-    ytActive = true;
-    musicWanted = false; try { music.pause(); } catch(e){}
-    const start = function(){
-      if (!ytPlayer){
-        ytPlayer = new YT.Player("ytPlayer", {
-          height: "180", width: "100%",
-          playerVars: { playsinline: 1 },
-          events: {
-            onReady: function(e){
-              e.target.setVolume(+document.getElementById("musicVol").value);
-              if (q.list) e.target.cuePlaylist({ list: q.list });
-              else if (q.v) e.target.loadVideoById(q.v);
-            }
-          }
-        });
-      } else if (q.list) { ytPlayer.cuePlaylist({ list: q.list }); }
-      else if (q.v) { ytPlayer.loadVideoById(q.v); }
-    };
-    if (window.YT && YT.Player) start();
-    else {
-      const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api";
-      document.head.appendChild(s);
-      window.onYouTubeIframeAPIReady = start;
-    }
-  });
-
+  // ---------- Ducking : coupure nette de la musique pendant la voix ----------
   function duck(){
     if (duckingNow) return;
     duckingNow = true;
-    ytDuck();
-    if (!music.src) return;
-    const target = +document.getElementById("musicVol").value / 100;
-    if (duckMode === "cut") { music.pause(); }
-    else { music.volume = Math.max(0.01, target * 0.25); } // -75% pendant la voix
+    try { music.pause(); } catch(e){}
   }
   function unduck(){
     if (!duckingNow) return;
     duckingNow = false;
-    ytUnduck();
-    const target = +document.getElementById("musicVol").value / 100;
-    if (duckMode === "cut") {
-      if (musicWanted) { music.volume = target; music.play().catch(function(){}); }
-    } else {
-      // remontée douce après la fin du message (3 s)
-      let v = music.volume, steps = 0;
-      const iv = setInterval(function(){
-        steps++; v = v + (target - v) * 0.25;
-        music.volume = Math.min(target, Math.max(0, v));
-        if (music.volume >= target - 0.01 || steps > 30) { music.volume = target; clearInterval(iv); }
-      }, 100);
-    }
+    if (musicWanted) music.play().catch(function(){});
   }
   // ---------- Voix naturelle : Voxtral TTS via le worker (cache, sans PIN) ----------
   const TTS_HOOK = "https://webhooks.mistral.ai/providers/custom/sources/01a241a2-509d-7645-a18b-b2cde5113d86";
   const TTS_SECRET = "yQM30sgwVFr0Hbj7AUXF";
   const TTS_RAW = "https://raw.githubusercontent.com/Giovan75/coach-10km-dashboard/main/tts/";
+  // Amplification de la voix via Web Audio (la voix passe au-dessus, même à volume appareil moyen)
+  let vctx = null;
+  function ensureVctx(){
+    try {
+      if (!vctx) vctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (vctx.state === "suspended") vctx.resume().catch(function(){});
+    } catch(e){ vctx = null; }
+    return vctx;
+  }
+  const vctxMediaSrc = new WeakMap();
+  function playVoiceAudio(url){
+    return new Promise(function(res, rej){
+      const a = new Audio(url);
+      a.volume = 1;
+      a.onended = res;
+      a.onerror = function(){ rej(new Error("audio")); };
+      const ctx = ensureVctx();
+      if (ctx){
+        try {
+          let src = vctxMediaSrc.get(a);
+          if (!src){
+            src = ctx.createMediaElementSource(a);
+            vctxMediaSrc.set(a, src);
+            const g = ctx.createGain(); g.gain.value = 2.2; // voix ×2,2
+            const comp = ctx.createDynamicsCompressor(); // évite la saturation
+            src.connect(g); g.connect(comp); comp.connect(ctx.destination);
+          }
+        } catch(e){}
+      }
+      a.play().catch(rej);
+    });
+  }
   let ttsBusy = Promise.resolve();
   const ttsStatusEl = document.getElementById("ttsStatus");
   const TTS_VOICE = "voice_3141"; // Camille
@@ -600,14 +609,11 @@
       let dataUrl = null;
       try { dataUrl = await getTtsAudio(txt); } catch(e){}
       if (dataUrl){
-        const a = new Audio(dataUrl);
-        a.volume = 1;
         // le son ne remonte qu'à la fin du message, avec une petite respiration
-        a.onended = function(){ setTimeout(unduck, 500); };
-        a.onerror = unduck;
         if (duckRestoreTimer) clearTimeout(duckRestoreTimer);
         duckRestoreTimer = setTimeout(unduck, 60000); // filet de sécurité
-        try { await a.play(); } catch(e){ unduck(); }
+        try { await playVoiceAudio(dataUrl); setTimeout(unduck, 500); }
+        catch(e){ unduck(); }
         return;
       }
       unduck();
@@ -890,7 +896,7 @@
 
   document.getElementById("startBtn").addEventListener("click", function(){
     if (running) { stopRun(); return; }
-    unlockVoice();
+    unlockVoice(); ensureVctx();
     try { ka.volume = 0.5; ka.play(); } catch(e){} // garde le GPS actif écran verrouillé
     steps = buildSteps();
     if (!steps) return;
@@ -927,7 +933,7 @@
     log(voiceOn ? "🔊 Voix activée" : "🔇 Voix coupée");
   });
   document.getElementById("testBtn").addEventListener("click", function(){
-    unlockVoice();
+    unlockVoice(); ensureVctx();
     ttsStatusEl.textContent = "🎙️ Voix Camille — test…";
     say("Salut Giovanni ! Coach vocal prêt, voix naturelle. Premier test conclu, on attaque la séance.");
     ttsBusy.then(function(){ ttsStatusEl.textContent = "🎙️ Voix Camille prête."; });
