@@ -124,6 +124,20 @@
   <button id="ytmPin" class="mode" style="margin-top:10px">📌 Enregistrer la playlist chargée</button>
 </div>
 
+<div class="card" style="margin-bottom:12px">
+  <div class="k">🎙️ Voix du coach (naturelle)</div>
+  <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap">
+    <select id="ttsVoice" style="flex:1; min-width:120px; background:var(--card); border:1px solid var(--border); color:var(--txt); border-radius:10px; padding:10px; font:inherit">
+      <option value="voice_592" selected>Marie</option>
+      <option value="voice_3137">Manon</option>
+      <option value="voice_589">Lea</option>
+      <option value="voice_3141">Camille</option>
+    </select>
+    <input id="ttsPin" type="password" inputmode="numeric" placeholder="PIN (comme dashboard)" style="flex:1; min-width:120px; background:var(--card); border:1px solid var(--border); color:var(--txt); border-radius:10px; padding:10px; font:inherit">
+  </div>
+  <div id="ttsStatus" style="font-size:11.5px; color:var(--mut); margin-top:6px"></div>
+</div>
+
 <button class="big" id="startBtn">▶︎ Démarrer</button>
 <div id="controls">
   <button id="voiceBtn">🔇 Voix ON/OFF</button>
@@ -141,7 +155,7 @@
   🔒 <b>Écran verrouillé</b> : au démarrage, un audio silencieux bouclé maintient la session active : le GPS et le coach continuent écran éteint et en poche, l'écran de verrouillage affiche la séance en cours. La musique du coach tourne aussi écran verrouillé.<br><br>
   🎙️ <b>Podcasts</b> : appuie sur un show (Mandale, After Foot, Jablife, RMC Fighter Club, Recto-Verso, C politique, C ce soir), le coach interroge le flux RSS et affiche les 2 derniers épisodes : appuie sur ▶︎ et l'épisode se joue avec le même ducking. Les épisodes sont chargés en direct : toujours les plus récents au moment de la sortie. (Fichiers, streams et podcasts se valent en course : un seul lecteur, un seul ducking.)<br><br>
   📺 <b>YouTube / YouTube Music</b> : deux modes. <b>Audio seul (recommandé)</b> : cherche un titre ou charge une playlist YouTube Music — le coach résout le flux audio (via des instances Piped, comme le client ytify) et le joue dans son propre lecteur : <b>écran verrouillé OK, ducking OK</b>. C'est du streaming pur, rien à télécharger. <b>Vidéo</b> : lecteur YouTube intégré, mais il exige l'écran allumé. Les instances communautaires peuvent parfois tomber : le coach en essaie 5 d'affilée.<br><br>
-  📱 Avant de partir : appuie sur <b>🔊 Test voix</b>, lance ta musique ou ton épisode, puis <b>Démarrer</b>. Test complet mardi en échauffement avant de t'y fier en course.
+  📱 Avant de partir : choisis ta <b>voix naturelle</b> (Marie, Manon, Lea ou Camille) et entre ton <b>code PIN</b> (le même que le dashboard) : le coach génère une vraie voix via le serveur, chaque message est mémorisé pour la prochaine sortie. Sans PIN, la voix système du téléphone prend le relais. Puis appuie sur <b>🔊 Test voix</b>, lance ta musique ou ton épisode, puis <b>Démarrer</b>. Test complet mardi en échauffement avant de t'y fier en course.
 </div>
 
 <audio id="keepAlive" loop playsinline preload="auto"></audio>
@@ -494,7 +508,108 @@
       }, 120);
     }
   }
+  // ---------- Voix naturelle : Voxtral TTS via le worker (PIN + cache) ----------
+  const TTS_HOOK = "https://webhooks.mistral.ai/providers/custom/sources/01a241a2-509d-7645-a18b-b2cde5113d86";
+  const TTS_SECRET = "yQM30sgwVFr0Hbj7AUXF";
+  const TTS_RAW = "https://raw.githubusercontent.com/Giovan75/coach-10km-dashboard/main/tts/";
+  let ttsBusy = Promise.resolve();
+  const pinEl = document.getElementById("ttsPin");
+  const voiceEl = document.getElementById("ttsVoice");
+  const ttsStatusEl = document.getElementById("ttsStatus");
+  pinEl.value = sessionStorage.getItem("coachTtsPin") || "";
+  voiceEl.value = localStorage.getItem("coachTtsVoice") || "voice_592";
+  if (!voiceEl.value) voiceEl.value = "voice_592";
+  pinEl.addEventListener("change", function(){
+    if (pinEl.value.trim()) sessionStorage.setItem("coachTtsPin", pinEl.value.trim());
+    ttsStatusEl.textContent = pinEl.value.trim() ? "Voix naturelle active (code mémorisé pour la session)" : "";
+  });
+  voiceEl.addEventListener("change", function(){ localStorage.setItem("coachTtsVoice", voiceEl.value); });
+  function ttsId(txt, voice){
+    let h = 5381;
+    const s = voice + "|" + txt;
+    for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+    return "c" + h.toString(16) + (s.length % 97);
+  }
+  function ttsCacheGet(key){
+    try {
+      const v = localStorage.getItem("coachTts:" + key);
+      if (v) return v; // data:URL (audio/mp3 base64)
+    } catch(e){}
+    return null;
+  }
+  function ttsCachePut(key, dataUrl){
+    try {
+      // limite le cache : ~40 entrées max
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++){
+        const k = localStorage.key(i);
+        if (k && k.indexOf("coachTts:") === 0) keys.push(k);
+      }
+      if (keys.length >= 40){
+        keys.sort();
+        for (let i = 0; i < keys.length - 39; i++) localStorage.removeItem(keys[i]);
+      }
+      localStorage.setItem("coachTts:" + key, dataUrl);
+    } catch(e){}
+  }
+  async function requestTts(txt, id, voice, pin){
+    const payload = JSON.stringify({ action: "tts", pin: pin, text: txt, id: id, voice: voice });
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(TTS_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
+    const hex = Array.prototype.map.call(new Uint8Array(sig), b => ("0" + b.toString(16)).slice(-2)).join("");
+    await fetch(TTS_HOOK, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=UTF-8", "Content-Language": hex }, body: payload });
+    // le worker génère le mp3 et le pousse sur le repo : on sonde raw.githubusercontent
+    for (let i = 0; i < 22; i++){
+      await new Promise(r => setTimeout(r, i < 3 ? 1200 : 1800));
+      try {
+        const r = await fetch(TTS_RAW + id + ".mp3?t=" + Date.now(), { cache: "no-store" });
+        if (r.ok){
+          const blob = await r.blob();
+          if (blob.size > 500) return await blobToDataUrl(blob);
+        }
+      } catch(e){}
+    }
+    throw new Error("timeout");
+  }
+  function blobToDataUrl(blob){
+    return new Promise(function(res, rej){
+      const fr = new FileReader();
+      fr.onload = function(){ res(fr.result); };
+      fr.onerror = rej;
+      fr.readAsDataURL(blob);
+    });
+  }
+  async function getTtsAudio(txt){
+    const voice = voiceEl.value || "voice_592";
+    const id = ttsId(txt, voice);
+    const cached = ttsCacheGet(id);
+    if (cached) return cached;
+    const pin = (pinEl.value || "").trim();
+    if (!pin) return null; // pas de code : on utilisera la voix système
+    const dataUrl = await requestTts(txt, id, voice, pin);
+    ttsCachePut(id, dataUrl);
+    return dataUrl;
+  }
   function speak(txt){
+    // voix naturelle en priorité ; voix système en repli
+    const run = async function(){
+      let dataUrl = null;
+      try { dataUrl = await getTtsAudio(txt); } catch(e){}
+      if (dataUrl){
+        duck();
+        const a = new Audio(dataUrl);
+        a.volume = 1;
+        a.onended = unduck; a.onerror = unduck;
+        if (duckRestoreTimer) clearTimeout(duckRestoreTimer);
+        duckRestoreTimer = setTimeout(unduck, 30000);
+        try { await a.play(); } catch(e){ unduck(); }
+        return;
+      }
+      speakFallback(txt);
+    };
+    ttsBusy = ttsBusy.then(run, run);
+  }
+  function speakFallback(txt){
     if (!synth) return;
     duck();
     try {
@@ -807,7 +922,14 @@
   });
   document.getElementById("testBtn").addEventListener("click", function(){
     unlockVoice();
-    say("Coach vocal prêt. Mardi, premier bloc : 2 kilomètres à 4 minutes 15. On vise 8 minutes 30.");
+    const pin = (pinEl.value || "").trim();
+    if (pin) sessionStorage.setItem("coachTtsPin", pin);
+    ttsStatusEl.textContent = pin ? "⏳ Génération de la voix naturelle (5-10 s la 1re fois)…" : "Sans code PIN : voix système du téléphone utilisée.";
+    const t0 = Date.now();
+    say("Salut Giovanni ! Coach vocal prêt, voix naturelle. Premier test conclu, on attaque la séance.");
+    ttsBusy.then(function(){
+      if (pin) ttsStatusEl.textContent = "🎙️ Voix naturelle prête, elle sera mémorisée pour la prochaine fois.";
+    });
   });
 })();
 </script>
