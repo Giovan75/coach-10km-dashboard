@@ -162,11 +162,20 @@
     const trackEl = document.getElementById("trackName");
     trackEl.textContent = (e.yt ? "🎧 " : "") + e.name.slice(0, 55) + " — connexion…";
     if (!e.url && e.vid){
-      e.candidates = await resolveYtmAudioCandidates(e.vid);
-      if (!e.candidates.length){
-        trackEl.textContent = "⚠️ Flux introuvable : " + e.name.slice(0, 40) + " (morceau suivant)";
-        setTimeout(nextTrack, 2500);
-        return;
+      // 1) résolution via le serveur (Cobalt) : flux tunnel, la voie la plus fiable
+      trackEl.textContent = "🎧 " + e.name.slice(0, 42) + " — résolution serveur…";
+      const srvUrl = await resolveYtmViaServer(e.vid);
+      if (srvUrl){
+        e.url = srvUrl;
+        e.candidates = null;
+      } else {
+        // 2) repli : flux Piped publics
+        e.candidates = await resolveYtmAudioCandidates(e.vid);
+        if (!e.candidates.length){
+          trackEl.textContent = "⚠️ Flux introuvable : " + e.name.slice(0, 40) + " (morceau suivant)";
+          setTimeout(nextTrack, 2500);
+          return;
+        }
       }
     }
     if (e.url){
@@ -399,6 +408,27 @@
     }
     return null;
   }
+  async function resolveYtmViaServer(vid){
+    // le worker résout l'audio via des instances Cobalt et pousse tts/ytm-<vid>.json
+    // les URL tunnel sont éphémères : cache mémoire ~1 h
+    if (!e2sCache[vid] || Date.now() - e2sCache[vid].ts > 3600000){
+      try {
+        await signedHookPost(JSON.stringify({ action: "ytm", vid: vid, id: vid }));
+        for (let i = 0; i < 20; i++){
+          await new Promise(r => setTimeout(r, i < 3 ? 1500 : 2000));
+          try {
+            const r = await fetch(TTS_RAW + "ytm-" + vid + ".json?t=" + Date.now(), { cache: "no-store" });
+            if (r.ok){
+              const j = await r.json();
+              if (j && j.url){ e2sCache[vid] = { url: j.url, ts: Date.now() }; break; }
+            }
+          } catch(e){}
+        }
+      } catch(e){}
+    }
+    return e2sCache[vid] ? e2sCache[vid].url : null;
+  }
+  const e2sCache = {};
   async function resolveYtmAudioCandidates(vid){
     // interroge jusqu'à 3 instances Piped et cumule leurs flux :
     // si le proxy d'une instance est mort, celui d'une autre peut marcher
