@@ -127,12 +127,7 @@
 <div class="card" style="margin-bottom:12px">
   <div class="k">🎙️ Voix du coach (naturelle)</div>
   <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap">
-    <select id="ttsVoice" style="flex:1; min-width:120px; background:var(--card); border:1px solid var(--border); color:var(--txt); border-radius:10px; padding:10px; font:inherit">
-      <option value="voice_592" selected>Marie</option>
-      <option value="voice_3137">Manon</option>
-      <option value="voice_589">Lea</option>
-      <option value="voice_3141">Camille</option>
-    </select>
+    <span class="mode on" style="flex:0 0 auto; cursor:default">👩 Camille</span>
     <input id="ttsPin" type="password" inputmode="numeric" placeholder="PIN (comme dashboard)" style="flex:1; min-width:120px; background:var(--card); border:1px solid var(--border); color:var(--txt); border-radius:10px; padding:10px; font:inherit">
   </div>
   <div id="ttsStatus" style="font-size:11.5px; color:var(--mut); margin-top:6px"></div>
@@ -514,16 +509,13 @@
   const TTS_RAW = "https://raw.githubusercontent.com/Giovan75/coach-10km-dashboard/main/tts/";
   let ttsBusy = Promise.resolve();
   const pinEl = document.getElementById("ttsPin");
-  const voiceEl = document.getElementById("ttsVoice");
   const ttsStatusEl = document.getElementById("ttsStatus");
+  const TTS_VOICE = "voice_3141"; // Camille
   pinEl.value = sessionStorage.getItem("coachTtsPin") || "";
-  voiceEl.value = localStorage.getItem("coachTtsVoice") || "voice_592";
-  if (!voiceEl.value) voiceEl.value = "voice_592";
   pinEl.addEventListener("change", function(){
     if (pinEl.value.trim()) sessionStorage.setItem("coachTtsPin", pinEl.value.trim());
     ttsStatusEl.textContent = pinEl.value.trim() ? "Voix naturelle active (code mémorisé pour la session)" : "";
   });
-  voiceEl.addEventListener("change", function(){ localStorage.setItem("coachTtsVoice", voiceEl.value); });
   function ttsId(txt, voice){
     let h = 5381;
     const s = voice + "|" + txt;
@@ -580,7 +572,7 @@
     });
   }
   async function getTtsAudio(txt){
-    const voice = voiceEl.value || "voice_592";
+    const voice = TTS_VOICE;
     const id = ttsId(txt, voice);
     const cached = ttsCacheGet(id);
     if (cached) return cached;
