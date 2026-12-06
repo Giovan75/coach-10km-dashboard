@@ -1,0 +1,15 @@
+Seance: Run
+Date: 2026-12-06T15:05:28Z
+Distance: 8.06 km
+Temps de deplacement: 2629 s
+FC moyenne: 159.5
+FC max: 187.0
+Denivele: 13.6 m
+Calories: 657 kcal (🍔 ~1.1)
+Effort relatif: 115.0
+Split km 1: 6:01 /km, FC 162.46193771626298
+Split km 2: 4:26 /km, FC 163.63869463869463
+Split km 3: 4:20 /km, FC 146.53699284009548
+Split km 4: 5:17 /km, FC 156.93688362919133
+Split km 5: 7:02 /km, FC 164.20444444444445
+Split km 6: 10:10 /km, FC 166.57142857142858
