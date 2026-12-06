@@ -196,11 +196,14 @@
     document.getElementById("trackName").textContent = playlist.length ? playlist.length + " morceaux chargés — ▶︎ pour lancer" : "Aucune musique chargée";
   });
   document.getElementById("musicBtn").addEventListener("click", function(){
-    if (!playlist.length) return;
+    // marche pour tout : fichiers, webradio, podcasts, YouTube Music
+    if (!playlist.length && !music.src) return;
     musicWanted = !musicWanted;
     this.textContent = musicWanted ? "⏸" : "▶︎";
-    if (musicWanted) { if (!music.src) nextTrack(); else music.play().catch(function(){}); }
-    else music.pause();
+    if (musicWanted) {
+      if (!music.src) nextTrack();
+      else music.play().catch(function(){});
+    } else music.pause();
   });
   document.getElementById("musicVol").addEventListener("input", function(){
     if (!duckingNow) music.volume = +this.value / 100;
@@ -248,11 +251,26 @@
       };
     });
   }
+  async function fetchTextVia(url){
+    // essais successifs : direct, puis proxy CORS
+    const tries = [url, "https://api.allorigins.win/raw?url=" + encodeURIComponent(url)];
+    for (const t of tries){
+      try {
+        const r = await fetch(t);
+        if (r.ok){
+          const x = await r.text();
+          if (x && x.length > 80 && (x.indexOf("<rss") >= 0 || x.indexOf("<item") >= 0 || x.indexOf("<channel") >= 0)) return x;
+        }
+      } catch(e){}
+    }
+    return null;
+  }
   async function fetchFeed(url){
-    try {
-      const r = await fetch(url);
-      if (r.ok) { const t = await r.text(); if (t.indexOf("<rss") >= 0 || t.indexOf("<item") >= 0) return parseRss(t); }
-    } catch(e){}
+    const t = await fetchTextVia(url);
+    if (t){
+      const eps = parseRss(t);
+      if (eps && eps.length) return eps;
+    }
     try {
       const r2 = await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(url));
       if (r2.ok) {
@@ -483,8 +501,9 @@
     duckingNow = true;
     ytDuck();
     if (!music.src) return;
+    const target = +document.getElementById("musicVol").value / 100;
     if (duckMode === "cut") { music.pause(); }
-    else { music.volume = Math.min(music.volume, 0.08); }
+    else { music.volume = Math.max(0.01, target * 0.25); } // -75% pendant la voix
   }
   function unduck(){
     if (!duckingNow) return;
@@ -494,13 +513,13 @@
     if (duckMode === "cut") {
       if (musicWanted) { music.volume = target; music.play().catch(function(){}); }
     } else {
-      // remontée progressive du son
+      // remontée douce après la fin du message (3 s)
       let v = music.volume, steps = 0;
       const iv = setInterval(function(){
-        steps++; v = v + (target - v) * 0.4 + 0.02;
+        steps++; v = v + (target - v) * 0.25;
         music.volume = Math.min(target, Math.max(0, v));
-        if (music.volume >= target - 0.01 || steps > 20) { music.volume = target; clearInterval(iv); }
-      }, 120);
+        if (music.volume >= target - 0.01 || steps > 30) { music.volume = target; clearInterval(iv); }
+      }, 100);
     }
   }
   // ---------- Voix naturelle : Voxtral TTS via le worker (cache, sans PIN) ----------
@@ -577,18 +596,21 @@
   function speak(txt){
     // voix naturelle en priorité ; voix système en repli
     const run = async function(){
+      duck(); // baisse la musique dès la demande, pendant la génération ET la lecture
       let dataUrl = null;
       try { dataUrl = await getTtsAudio(txt); } catch(e){}
       if (dataUrl){
-        duck();
         const a = new Audio(dataUrl);
         a.volume = 1;
-        a.onended = unduck; a.onerror = unduck;
+        // le son ne remonte qu'à la fin du message, avec une petite respiration
+        a.onended = function(){ setTimeout(unduck, 500); };
+        a.onerror = unduck;
         if (duckRestoreTimer) clearTimeout(duckRestoreTimer);
-        duckRestoreTimer = setTimeout(unduck, 30000);
+        duckRestoreTimer = setTimeout(unduck, 60000); // filet de sécurité
         try { await a.play(); } catch(e){ unduck(); }
         return;
       }
+      unduck();
       speakFallback(txt);
     };
     ttsBusy = ttsBusy.then(run, run);
