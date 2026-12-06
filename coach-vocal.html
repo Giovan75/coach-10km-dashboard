@@ -162,21 +162,26 @@
     const trackEl = document.getElementById("trackName");
     trackEl.textContent = (e.yt ? "🎧 " : "") + e.name.slice(0, 55) + " — connexion…";
     if (!e.url && e.vid){
-      // 1) InnerTube depuis le navigateur (la voie qui marche pour la musique, comme ytify)
-      trackEl.textContent = "🎧 " + e.name.slice(0, 42) + " — résolution directe…";
-      const innerUrl = await resolveYtmInnerTube(e.vid);
+      // 1) Invidious depuis le navigateur (mêmes instances que ytify, faites pour la musique)
+      trackEl.textContent = "🎧 " + e.name.slice(0, 42) + " — résolution audio…";
+      let innerUrl = await resolveYtmInvidious(e.vid);
+      if (!innerUrl){
+        // 2) InnerTube direct depuis le navigateur
+        trackEl.textContent = "🎧 " + e.name.slice(0, 42) + " — résolution directe…";
+        innerUrl = await resolveYtmInnerTube(e.vid);
+      }
       if (innerUrl){
         e.url = innerUrl;
         e.candidates = null;
       } else {
-      // 2) résolution via le serveur (Cobalt) : flux tunnel
+      // 3) résolution via le serveur (Cobalt) : flux tunnel
       trackEl.textContent = "🎧 " + e.name.slice(0, 42) + " — résolution serveur…";
       const srvUrl = await resolveYtmViaServer(e.vid);
       if (srvUrl){
         e.url = srvUrl;
         e.candidates = null;
       } else {
-        // 3) repli : flux Piped publics
+        // 4) repli : flux Piped publics
         e.candidates = await resolveYtmAudioCandidates(e.vid);
         if (!e.candidates.length){
           trackEl.textContent = "⚠️ Flux introuvable : " + e.name.slice(0, 40) + " (morceau suivant)";
@@ -437,6 +442,35 @@
     return e2sCache[vid] ? e2sCache[vid].url : null;
   }
   const e2sCache = {};
+  // ---------- Invidious : instances utilisées par ytify, appelées depuis le navigateur ----------
+  const INVIDIOUS = [
+    "https://invidious.schenkel.eti.br",
+    "https://invidious.kemonomimi.nl",
+    "https://echostreamz.com",
+    "https://yt.chocolatemoo53.com",
+    "https://eu.yt.chocolatemoo53.com"
+  ];
+  async function fetchWithTimeout(url, ms){
+    return fetch(url, { headers: { "Accept": "application/json" }, signal: AbortSignal.timeout(ms) });
+  }
+  async function resolveYtmInvidious(vid){
+    for (const b of INVIDIOUS){
+      try {
+        // local=true : l'URL audio est proxifiée par l'instance, jouable depuis le téléphone
+        const r = await fetchWithTimeout(b + "/api/v1/videos/" + vid + "?local=true", 8000);
+        if (!r.ok) continue;
+        const j = await r.json();
+        const fmts = (j && j.adaptiveFormats) || [];
+        const audios = fmts.filter(f => f && f.url && (f.type || "").indexOf("audio") === 0);
+        // Safari : AAC/mp4 d'abord (itag 140 puis 139), sinon premier flux audio
+        const pick = audios.find(f => f.url.indexOf("itag=140") >= 0) ||
+                     audios.find(f => f.url.indexOf("itag=139") >= 0) ||
+                     audios[0];
+        if (pick) return pick.url;
+      } catch(e){}
+    }
+    return null;
+  }
   // ---------- InnerTube : interrogation directe de YouTube depuis le navigateur ----------
   // (technique utilisée par ytify : le téléphone résout lui-même le flux, depuis son IP)
   async function resolveYtmInnerTube(vid){
