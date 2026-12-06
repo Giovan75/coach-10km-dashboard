@@ -1,7 +1,7 @@
 {
   "date": "2026-12-06",
   "action": "done",
-  "ok": false,
-  "message": "PIN invalide : action ignorée",
-  "timestamp": "2026-12-06T15:02:20.003409+00:00"
+  "ok": true,
+  "message": "Séance du 2026-12-06 marquée comme faite et synchronisée (1 activité).",
+  "timestamp": "2026-12-06T15:04:46.989Z"
 }
