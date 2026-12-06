@@ -149,10 +149,24 @@
   // puis remonter le son autour de la voix (une autre app ne serait pas contrôlable).
   const music = new Audio();
   music.loop = false;
-  let playlist = [], trackIdx = -1, musicWanted = false;
+  let playlist = [], trackIdx = -1, musicWanted = false, failStreak = 0, pendingNext = null;
+  function hardStopMusic(){
+    // coupe TOUT : le son, les enchainements programmés, les flux en cours
+    failStreak = 0;
+    if (pendingNext){ clearTimeout(pendingNext); pendingNext = null; }
+    try { music.pause(); music.removeAttribute("src"); music.load(); } catch(e){}
+  }
+  function scheduleNextTrack(ms){
+    if (pendingNext) clearTimeout(pendingNext);
+    pendingNext = setTimeout(function(){
+      pendingNext = null;
+      if (musicWanted) nextTrack();
+    }, ms);
+  }
   music.addEventListener("ended", function(){ if (musicWanted) nextTrack(); });
   // un flux lent qui démarre enfin remet toujours le bon titre à l'écran
   music.addEventListener("playing", function(){
+    failStreak = 0;
     const cur = playlist[trackIdx];
     if (cur && cur.yt) document.getElementById("trackName").textContent = "🎧 " + cur.name.slice(0, 60);
     try { updateMediaSession(); } catch(e){}
@@ -190,8 +204,14 @@
         // 4) repli : flux Piped publics
         e.candidates = await resolveYtmAudioCandidates(e.vid);
         if (!e.candidates.length){
+          failStreak++;
+          if (failStreak >= 3){
+            trackEl.textContent = "⚠️ Trop d'échecs — lecture arrêtée (recommence quand tu veux)";
+            hardStopMusic();
+            return;
+          }
           trackEl.textContent = "⚠️ Flux introuvable : " + e.name.slice(0, 40) + " (morceau suivant)";
-          setTimeout(nextTrack, 2500);
+          scheduleNextTrack(2500);
           return;
         }
       }
@@ -229,9 +249,15 @@
         return;
       }
     }
+    failStreak++;
+    if (failStreak >= 3){
+      trackEl.textContent = "⚠️ Trop d'échecs — lecture arrêtée (recommence quand tu veux)";
+      hardStopMusic();
+      return;
+    }
     trackEl.textContent = "⚠️ Lecture impossible (" + e.name.slice(0, 34) + ") : morceau suivant";
     music.pause(); music.removeAttribute("src"); music.load();
-    setTimeout(nextTrack, 2000);
+    scheduleNextTrack(2000);
   }
   function tryPlayUrl(url){
     return new Promise(function(res){
@@ -266,7 +292,11 @@
     if (musicWanted) {
       if (!music.src) nextTrack();
       else music.play().catch(function(){});
-    } else music.pause();
+    } else {
+      failStreak = 0;
+      if (pendingNext){ clearTimeout(pendingNext); pendingNext = null; }
+      music.pause();
+    }
   });
   // Flux stream (webradio) : joué par le même lecteur, ducking identique
   let streamName = null;
@@ -554,6 +584,7 @@
     const play = document.createElement("button");
     play.className = "mode"; play.textContent = "▶︎"; play.style.flex = "0 0 auto";
     play.addEventListener("click", function(){
+      hardStopMusic();
       playlist = [{ name: item.title + " — " + (item.uploaderName || ""), vid: item.id, yt: true }];
       trackIdx = -1; musicWanted = true;
       document.getElementById("musicBtn").textContent = "⏸";
@@ -592,6 +623,7 @@
       return null;
     }
     playlist = j.relatedStreams.map(function(t){ return { name: t.title + " — " + (t.uploaderName || ""), vid: t.id, yt: true }; });
+    hardStopMusic();
     trackIdx = -1; musicWanted = true;
     document.getElementById("musicBtn").textContent = "⏸";
     ytmStatus.textContent = (j.name || "Playlist") + " : " + playlist.length + " morceaux — lecture…";
