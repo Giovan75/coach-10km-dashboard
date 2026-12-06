@@ -151,6 +151,12 @@
   music.loop = false;
   let playlist = [], trackIdx = -1, musicWanted = false;
   music.addEventListener("ended", function(){ if (musicWanted) nextTrack(); });
+  // un flux lent qui démarre enfin remet toujours le bon titre à l'écran
+  music.addEventListener("playing", function(){
+    const cur = playlist[trackIdx];
+    if (cur && cur.yt) document.getElementById("trackName").textContent = "🎧 " + cur.name.slice(0, 60);
+    try { updateMediaSession(); } catch(e){}
+  });
   function nextTrack(){
     if (!playlist.length) return;
     trackIdx = (trackIdx + 1) % playlist.length;
@@ -192,11 +198,19 @@
       }
     }
     if (e.url){
-      // fichier local ou flux déjà résolu
+      // flux déjà résolu (Invidious, InnerTube, serveur)
       music.src = e.url;
       music.volume = 1;
       trackEl.textContent = (e.yt ? "🎧 " : "") + e.name.slice(0, 60);
-      music.play().catch(function(){ trackEl.textContent = "⚠️ Lecture impossible : " + e.name.slice(0, 40); });
+      music.play().catch(function(){
+        // Safari rejette parfois play() alors que le flux démarre : on laisse 5 s avant d'abandonner
+        setTimeout(function(){
+          if (music.paused || !music.currentTime){
+            music.pause(); music.removeAttribute("src"); music.load();
+            trackEl.textContent = "⚠️ Lecture impossible : " + e.name.slice(0, 40);
+          }
+        }, 5000);
+      });
       return;
     }
     // streaming YouTube Music : essaie plusieurs flux jusqu'à ce qu'un démarre
@@ -216,6 +230,7 @@
       }
     }
     trackEl.textContent = "⚠️ Lecture impossible (" + e.name.slice(0, 34) + ") : morceau suivant";
+    music.pause(); music.removeAttribute("src"); music.load();
     setTimeout(nextTrack, 2000);
   }
   function tryPlayUrl(url){
@@ -227,11 +242,15 @@
         music.removeEventListener("timeupdate", ok);
         music.removeEventListener("error", ko);
         clearTimeout(to);
+        if (!v){
+          // le flux est déclaré mort : on le coupe vraiment, sinon il peut partir tout seul plus tard
+          try { music.pause(); music.removeAttribute("src"); music.load(); } catch(e){}
+        }
         res(v);
       };
       const ok = function(){ done(true); };
       const ko = function(){ done(false); };
-      const to = setTimeout(function(){ done(false); }, 6000);
+      const to = setTimeout(function(){ done(false); }, 12000); // les flux proxifiés sont lents à démarrer
       music.addEventListener("timeupdate", ok);
       music.addEventListener("error", ko);
       music.src = url;
@@ -799,9 +818,13 @@
     if (!("mediaSession" in navigator)) return;
     try {
       const s = steps && steps[stepIdx];
+      const cur = playlist[trackIdx];
+      const musicTxt = (cur && cur.name) ? cur.name.slice(0, 40) : "";
       navigator.mediaSession.metadata = new window.MediaMetadata({
         title: s ? s.n : "Coach 10 km",
-        artist: (totalDist/1000).toFixed(1) + " km · " + fmtDur(elapsed),
+        artist: musicTxt && !music.paused
+          ? "🎵 " + musicTxt + " · " + (totalDist/1000).toFixed(1) + " km"
+          : (totalDist/1000).toFixed(1) + " km · " + fmtDur(elapsed),
         album: "Urban Trail des Lumières"
       });
     } catch(e){}
