@@ -2,6 +2,6 @@
   "date": "2026-12-06",
   "action": "tts",
   "ok": false,
-  "message": "Erreur TTS : Activity task failed",
-  "timestamp": "2026-12-06T17:05:50.036653+00:00"
+  "message": "PIN invalide : action ignorée",
+  "timestamp": "2026-12-06T17:07:20.111916+00:00"
 }
