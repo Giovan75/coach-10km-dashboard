@@ -130,7 +130,7 @@
   modal.addEventListener("click",function(e){if(e.target===modal)coachClose();});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")coachClose();});
   function loadLast(){
-    fetch(STATE+"?t="+Date.now()).then(function(r){return r.json();}).then(function(s){
+    fetch(STATE+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(s){
       last.textContent="Dernier pointage : "+s.date+" · "+(s.ok?"✔ ":"✖ ")+s.message;
     }).catch(function(){last.textContent="";});
   }
@@ -147,15 +147,15 @@
     var tries=0;
     var iv=setInterval(function(){
       tries++;
-      fetch(STATE+"?t="+Date.now()).then(function(r){return r.json();}).then(function(s){
-        if(new Date(s.timestamp).getTime()>=sentAt-5000){
+      fetch(STATE+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(s){
+        if(s&&s.timestamp&&new Date(s.timestamp).getTime()>=sentAt-5000){
           clearInterval(iv);
           msg.textContent=(s.ok?"✔ ":"✖ ")+s.message;
           loadLast();
           setTimeout(function(){coachClose();},5000);
         }
       }).catch(function(){});
-      if(tries>15){clearInterval(iv);msg.textContent="✖ Pas de réponse du serveur, réessaie plus tard.";}
+      if(tries>30){clearInterval(iv);msg.textContent="✖ Pas de réponse du serveur, réessaie plus tard.";}
     },4000);
   }
   document.getElementById("btnDone").addEventListener("click",function(){send("done");});
