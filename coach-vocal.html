@@ -162,20 +162,28 @@
     const trackEl = document.getElementById("trackName");
     trackEl.textContent = (e.yt ? "🎧 " : "") + e.name.slice(0, 55) + " — connexion…";
     if (!e.url && e.vid){
-      // 1) résolution via le serveur (Cobalt) : flux tunnel, la voie la plus fiable
+      // 1) InnerTube depuis le navigateur (la voie qui marche pour la musique, comme ytify)
+      trackEl.textContent = "🎧 " + e.name.slice(0, 42) + " — résolution directe…";
+      const innerUrl = await resolveYtmInnerTube(e.vid);
+      if (innerUrl){
+        e.url = innerUrl;
+        e.candidates = null;
+      } else {
+      // 2) résolution via le serveur (Cobalt) : flux tunnel
       trackEl.textContent = "🎧 " + e.name.slice(0, 42) + " — résolution serveur…";
       const srvUrl = await resolveYtmViaServer(e.vid);
       if (srvUrl){
         e.url = srvUrl;
         e.candidates = null;
       } else {
-        // 2) repli : flux Piped publics
+        // 3) repli : flux Piped publics
         e.candidates = await resolveYtmAudioCandidates(e.vid);
         if (!e.candidates.length){
           trackEl.textContent = "⚠️ Flux introuvable : " + e.name.slice(0, 40) + " (morceau suivant)";
           setTimeout(nextTrack, 2500);
           return;
         }
+      }
       }
     }
     if (e.url){
@@ -429,6 +437,41 @@
     return e2sCache[vid] ? e2sCache[vid].url : null;
   }
   const e2sCache = {};
+  // ---------- InnerTube : interrogation directe de YouTube depuis le navigateur ----------
+  // (technique utilisée par ytify : le téléphone résout lui-même le flux, depuis son IP)
+  async function resolveYtmInnerTube(vid){
+    const body = {
+      context: {
+        client: {
+          clientName: "IOS",
+          clientVersion: "20.10.4",
+          deviceMake: "Apple",
+          deviceModel: "iPhone16,2",
+          osName: "iPhone",
+          osVersion: "18.3.2.22D82",
+          hl: "fr", gl: "FR"
+        }
+      },
+      videoId: vid,
+      contentCheckOk: true,
+      racyCheckOk: true
+    };
+    try {
+      const r = await fetch("https://youtubei.googleapis.com/youtubei/v1/player?key=AIzaSyB-63vPrdThhKuerbB2N_l7Kwwcxj6yUAc&prettyPrint=false", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (!r.ok) return null;
+      const j = await r.json();
+      const fmts = (j && j.streamingData && j.streamingData.adaptiveFormats) || [];
+      // audio mp4 uniquement (Safari), meilleur débit en premier
+      const audios = fmts
+        .filter(f => f && f.url && (f.mimeType || "").indexOf("audio/mp4") >= 0)
+        .sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
+      return audios.length ? audios[0].url : null;
+    } catch(e){ return null; }
+  }
   async function resolveYtmAudioCandidates(vid){
     // interroge jusqu'à 3 instances Piped et cumule leurs flux :
     // si le proxy d'une instance est mort, celui d'une autre peut marcher
