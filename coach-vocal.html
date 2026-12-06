@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Coach vocal 10 km</title>
+<meta name="theme-color" content="#0b1220" />
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root { font-family: Inter, system-ui, -apple-system, sans-serif; --bg:#0b1220; --card:#131c2e; --txt:#e6edf7; --mut:#8b9bb4; --acc:#4f8cff; --ok:#34d399; --warn:#fbbf24; --race:#f87171; --border:#1f2c44; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-size:16px; padding:14px 14px 40px; }
+  h1 { font-size:19px; margin:0 0 2px; }
+  .sub { color:var(--mut); font-size:12.5px; margin-bottom:14px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:12px; }
+  .k { color:var(--mut); font-size:11px; text-transform:uppercase; letter-spacing:.05em; }
+  #presets { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+  .preset { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:10px; cursor:pointer; text-align:left; color:var(--txt); font:inherit; }
+  .preset.on { border-color:var(--acc); box-shadow:0 0 0 1px var(--acc); }
+  .preset b { display:block; font-size:14px; }
+  .preset span { color:var(--mut); font-size:11.5px; }
+  #hud { text-align:center; }
+  #stepName { font-size:15px; font-weight:700; margin-bottom:6px; }
+  #bigPace { font-size:56px; font-weight:800; line-height:1; margin:8px 0; font-variant-numeric:tabular-nums; }
+  #bigPace.good { color:var(--ok); } #bigPace.fast { color:var(--warn); } #bigPace.slow { color:var(--race); }
+  #hudRow { display:flex; justify-content:space-between; color:var(--mut); font-size:13px; margin-top:8px; }
+  #hudRow b { color:var(--txt); font-variant-numeric:tabular-nums; }
+  #log { font-size:12.5px; color:var(--mut); max-height:130px; overflow-y:auto; line-height:1.6; }
+  #log .v { color:var(--ok); }
+  button.big { width:100%; border:none; border-radius:14px; padding:16px; font-size:18px; font-weight:800; cursor:pointer; margin-top:10px; }
+  #startBtn { background:#16a34a; color:#fff; }
+  #startBtn.on { background:#dc2626; }
+  #controls { display:flex; gap:8px; margin-top:8px; }
+  #controls button { flex:1; background:var(--card); border:1px solid var(--border); color:var(--txt); border-radius:12px; padding:12px; font:inherit; font-weight:600; cursor:pointer; }
+  .warnbox { background:#2a230d; border:1px solid #574a17; border-radius:12px; padding:10px 12px; font-size:12.5px; margin-top:12px; line-height:1.55; }
+  #duckRow { display:flex; gap:8px; margin-top:10px; }
+  .mode { flex:1; background:var(--card); border:1px solid var(--border); color:var(--txt); border-radius:12px; padding:10px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+  .mode.on { border-color:var(--acc); box-shadow:0 0 0 1px var(--acc); }
+  .legend { font-size:12px; color:var(--mut); line-height:1.7; margin-top:8px; }
+  select, input { background:var(--card); border:1px solid var(--border); color:var(--txt); border-radius:10px; padding:10px; font:inherit; }
+  #customRow { display:none; gap:8px; margin-top:10px; }
+  #customRow.on { display:flex; }
+  #customRow input { flex:1; }
+</style>
+</head>
+<body>
+<h1>🎧 Coach vocal 10 km</h1>
+<div class="sub">Urban Trail des Lumières · 12 déc. 2026 · GPS + voix du téléphone</div>
+
+<div id="presets"></div>
+
+<div class="card" id="customCard" style="display:none">
+  <div class="k">Séance libre</div>
+  <div id="customRow" class="on">
+    <input id="custPace" type="text" inputmode="numeric" placeholder="Allure (ex 4:15)">
+    <input id="custKm" type="text" inputmode="decimal" placeholder="km (ex 4)">
+  </div>
+</div>
+
+<div class="card" id="hud">
+  <div id="stepName">Choisis ta séance puis appuie sur Démarrer</div>
+  <div id="bigPace">–:––</div>
+  <div id="hudRow">
+    <span>Dist <b id="dist">0,00 km</b></span>
+    <span>Temps <b id="time">0:00</b></span>
+    <span>Audio <b id="voiceState">voix</b></span>
+  </div>
+  <div id="duckRow">
+    <button class="mode on" data-d="duck">🎵 Baisser pendant la voix</button>
+    <button class="mode" data-d="cut">⏸ Couper pendant la voix</button>
+  </div>
+</div>
+
+<div class="card" id="musicCard">
+  <div class="k">🎵 Musique (jouée par le coach)</div>
+  <input type="file" id="musicFiles" accept="audio/*" multiple style="width:100%; margin-top:8px" />
+  <div id="musicRow" style="display:flex; align-items:center; gap:10px; margin-top:10px">
+    <button id="musicBtn" style="background:var(--card); border:1px solid var(--border); color:var(--txt); border-radius:10px; padding:8px 12px; font:inherit; cursor:pointer">▶︎</button>
+    <span id="trackName" style="flex:1; font-size:13px; color:var(--mut); overflow:hidden; text-overflow:ellipsis; white-space:nowrap">Aucune musique chargée</span>
+    <input type="range" id="musicVol" min="0" max="100" value="80" style="width:110px" />
+  </div>
+  <div class="k" style="margin-top:12px">📡 Ou un flux stream (webradio)</div>
+  <div id="streamRow" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px">
+    <button class="mode streamBtn" data-s="https://icecast.radiofrance.fr/franceinter-midfi.mp3" data-n="France Inter">France Inter</button>
+    <button class="mode streamBtn" data-s="https://icecast.radiofrance.fr/fip-midfi.mp3" data-n="FIP">FIP</button>
+    <button class="mode streamBtn" data-s="https://icecast.radiofrance.fr/fipgroove-midfi.mp3" data-n="FIP Groove">FIP Groove</button>
+    <button class="mode streamBtn" data-s="https://icecast.radiofrance.fr/fipjazz-midfi.mp3" data-n="FIP Jazz">FIP Jazz</button>
+  </div>
+  <div style="display:flex; gap:8px; margin-top:8px">
+    <input id="streamUrl" type="url" placeholder="URL de flux audio (mp3/aac/hls)" style="flex:1">
+    <button id="streamGo" class="mode" style="flex:0 0 auto">OK</button>
+  </div>
+</div>
+
+<div class="card" id="podCard" style="margin-top:12px">
+  <div class="k">🎙️ Podcasts · derniers épisodes</div>
+  <div id="podRow" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px"></div>
+  <div id="podList" style="margin-top:10px"></div>
+  <div id="podStatus" style="font-size:12px; color:var(--mut); margin-top:6px"></div>
+</div>
+
+<div class="card" id="ytCard" style="margin-top:12px">
+  <div class="k">📺 YouTube / YouTube Music (mode écran allumé)</div>
+  <div style="display:flex; gap:8px; margin-top:10px">
+    <input id="ytUrl" type="url" placeholder="Lien YouTube (vidéo ou playlist)" style="flex:1">
+    <button id="ytGo" class="mode" style="flex:0 0 auto">Charger</button>
+  </div>
+  <div id="ytPlayer" style="margin-top:10px"></div>
+</div>
+
+<div class="card" id="ytmCard" style="margin-top:12px">
+  <div class="k">🎧 YouTube Music en audio (écran verrouillé OK)</div>
+  <div style="display:flex; gap:8px; margin-top:10px">
+    <input id="ytmSearch" type="text" placeholder="Titre / artiste / album" style="flex:1">
+    <button id="ytmGo" class="mode" style="flex:0 0 auto">Chercher</button>
+  </div>
+  <div style="display:flex; gap:8px; margin-top:8px">
+    <input id="ytmPl" type="url" placeholder="Lien playlist YouTube Music (list=…)" style="flex:1">
+    <button id="ytmPlGo" class="mode" style="flex:0 0 auto">Charger</button>
+  </div>
+  <div id="ytmResults" style="margin-top:10px"></div>
+  <div id="ytmStatus" style="font-size:12px; color:var(--mut); margin-top:6px"></div>
+  <div class="k" style="margin-top:12px">📌 Mes playlists YouTube Music enregistrées</div>
+  <div id="ytmSaved" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px"></div>
+  <button id="ytmPin" class="mode" style="margin-top:10px">📌 Enregistrer la playlist chargée</button>
+</div>
+
+<button class="big" id="startBtn">▶︎ Démarrer</button>
+<div id="controls">
+  <button id="voiceBtn">🔇 Voix ON/OFF</button>
+  <button id="testBtn">🔊 Test voix</button>
+  <button id="resetBtn">↺ Reset</button>
+</div>
+
+<div class="card" style="margin-top:12px">
+  <div class="k">Messages du coach</div>
+  <div id="log"></div>
+</div>
+
+<div class="warnbox">
+  🎵 <b>Musique + voix</b> : charge des morceaux (MP3/M4A) depuis l'app <b>Fichiers</b>, ou lance une webradio (FIP &amp; co, ou toute URL de flux audio). La musique est jouée par le coach : à chaque message, elle <b>se coupe ou baisse</b>, la voix parle, puis le <b>son remonte</b> automatiquement. Une page web ne peut pas contrôler le volume d'une autre page ou app (Monochrome, Octave, Spotify…) : c'est une isolation de sécurité du navigateur, donc la lecture doit venir du coach pour que le ducking fonctionne.<br><br>
+  🔒 <b>Écran verrouillé</b> : au démarrage, un audio silencieux bouclé maintient la session active : le GPS et le coach continuent écran éteint et en poche, l'écran de verrouillage affiche la séance en cours. La musique du coach tourne aussi écran verrouillé.<br><br>
+  🎙️ <b>Podcasts</b> : appuie sur un show (Mandale, After Foot, Jablife, RMC Fighter Club, Recto-Verso, C politique, C ce soir), le coach interroge le flux RSS et affiche les 2 derniers épisodes : appuie sur ▶︎ et l'épisode se joue avec le même ducking. Les épisodes sont chargés en direct : toujours les plus récents au moment de la sortie. (Fichiers, streams et podcasts se valent en course : un seul lecteur, un seul ducking.)<br><br>
+  📺 <b>YouTube / YouTube Music</b> : deux modes. <b>Audio seul (recommandé)</b> : cherche un titre ou charge une playlist YouTube Music — le coach résout le flux audio (via des instances Piped, comme le client ytify) et le joue dans son propre lecteur : <b>écran verrouillé OK, ducking OK</b>. C'est du streaming pur, rien à télécharger. <b>Vidéo</b> : lecteur YouTube intégré, mais il exige l'écran allumé. Les instances communautaires peuvent parfois tomber : le coach en essaie 5 d'affilée.<br><br>
+  📱 Avant de partir : appuie sur <b>🔊 Test voix</b>, lance ta musique ou ton épisode, puis <b>Démarrer</b>. Test complet mardi en échauffement avant de t'y fier en course.
+</div>
+
+<audio id="keepAlive" loop playsinline preload="auto"></audio>
+
+<script>
+(function(){
+  // ---------- Voix + musique intégrée avec ducking ----------
+  let voiceOn = true, voiceUnlocked = false, duckMode = "duck";
+  const synth = window.speechSynthesis;
+
+  // Lecteur musique de la page : c'est LA condition pour pouvoir baisser
+  // puis remonter le son autour de la voix (une autre app ne serait pas contrôlable).
+  const music = new Audio();
+  music.loop = false;
+  let playlist = [], trackIdx = -1, musicWanted = false;
+  music.addEventListener("ended", function(){ if (musicWanted) nextTrack(); });
+  function nextTrack(){
+    if (!playlist.length) return;
+    trackIdx = (trackIdx + 1) % playlist.length;
+    playCurrentTrack();
+  }
+  async function playCurrentTrack(){
+    if (!playlist.length || trackIdx < 0) return;
+    const e = playlist[trackIdx];
+    document.getElementById("trackName").textContent = e.name;
+    if (!e.url && e.vid){
+      document.getElementById("trackName").textContent = e.name + " — résolution du flux…";
+      e.url = await resolveYtmAudio(e.vid);
+      if (!e.url){
+        document.getElementById("trackName").textContent = "⚠️ Flux introuvable : " + e.name + " (épisode suivant)";
+        setTimeout(nextTrack, 2000);
+        return;
+      }
+    }
+    music.src = e.url;
+    music.volume = +document.getElementById("musicVol").value / 100;
+    document.getElementById("trackName").textContent = (e.yt ? "🎧 " : "") + e.name.slice(0, 60);
+    music.play().catch(function(){ document.getElementById("trackName").textContent = "⚠️ Lecture impossible : " + e.name.slice(0, 40); });
+  }
+  document.getElementById("musicFiles").addEventListener("change", function(e){
+    playlist = Array.from(e.target.files || []).map(f => ({name: f.name.replace(/\.[^.]+$/, ""), url: URL.createObjectURL(f)}));
+    trackIdx = -1;
+    document.getElementById("trackName").textContent = playlist.length ? playlist.length + " morceaux chargés — ▶︎ pour lancer" : "Aucune musique chargée";
+  });
+  document.getElementById("musicBtn").addEventListener("click", function(){
+    if (!playlist.length) return;
+    musicWanted = !musicWanted;
+    this.textContent = musicWanted ? "⏸" : "▶︎";
+    if (musicWanted) { if (!music.src) nextTrack(); else music.play().catch(function(){}); }
+    else music.pause();
+  });
+  document.getElementById("musicVol").addEventListener("input", function(){
+    if (!duckingNow) music.volume = +this.value / 100;
+  });
+  // Flux stream (webradio) : joué par le même lecteur, ducking identique
+  let streamName = null;
+  function playStream(url, name){
+    streamName = name || "Flux perso";
+    musicWanted = true;
+    document.getElementById("musicBtn").textContent = "⏸";
+    music.src = url;
+    music.volume = +document.getElementById("musicVol").value / 100;
+    document.getElementById("trackName").textContent = "📡 " + streamName;
+    music.play().catch(function(){ document.getElementById("trackName").textContent = "⚠️ Flux indisponible"; });
+  }
+  document.querySelectorAll(".streamBtn").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".streamBtn").forEach(x => x.classList.toggle("on", x === b));
+      playStream(b.dataset.s, b.dataset.n);
+    });
+  });
+  document.getElementById("streamGo").addEventListener("click", function(){
+    const u = document.getElementById("streamUrl").value.trim();
+    if (u) playStream(u, u.split("/").pop() || u);
+  });
+
+  // ---------- Podcasts : derniers épisodes ----------
+  const PODCASTS = [
+    { n:"Mandale", f:["https://feeds.podcastics.com/podcastics/podcasts/rss/6520_4411d8"] },
+    { n:"After Foot", f:["https://rmc.bfmtv.com/rss/podcasts/after-foot/", "https://rmc.bfmtv.com/rss/podcasts/after-foot.xml"] },
+    { n:"Jablife", f:["https://feeds.acast.com/jab-life"] },
+    { n:"RMC Fighter Club", f:["https://rmc.bfmtv.com/rss/podcasts/rmc-fighter-club/", "https://rmc.bfmtv.com/rss/podcasts/rmc-fighter-club.xml"] },
+    { n:"Recto-Verso", f:["https://www.radiofrance.fr/franceinter/podcasts/recto-verso/rss", "https://www.franceinter.fr/podcasts/recto-verso.xml"] },
+    { n:"C politique", f:["https://feeds.audiomeans.fr/feed/bf4142a5-7a30-48eb-9b2f-03adc7a148b9.xml"] },
+    { n:"C ce soir", f:["https://feeds.audiomeans.fr/feed/885983b1-bf7d-40e8-8898-a870e121ffa3.xml"] }
+  ];
+  function parseRss(t){
+    const doc = new DOMParser().parseFromString(t, "text/xml");
+    return Array.from(doc.querySelectorAll("item")).slice(0, 2).map(function(it){
+      const enc = it.querySelector("enclosure");
+      return {
+        t: (it.querySelector("title") || {}).textContent || "?",
+        d: ((it.querySelector("pubDate") || {}).textContent || "").slice(0, 16),
+        u: enc ? (enc.getAttribute("url") || "") : ""
+      };
+    });
+  }
+  async function fetchFeed(url){
+    try {
+      const r = await fetch(url);
+      if (r.ok) { const t = await r.text(); if (t.indexOf("<rss") >= 0 || t.indexOf("<item") >= 0) return parseRss(t); }
+    } catch(e){}
+    try {
+      const r2 = await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(url));
+      if (r2.ok) {
+        const j = await r2.json();
+        if (j.items && j.items.length) return j.items.slice(0, 2).map(function(it){
+          const m = (it.description || "").match(/https?:\/\/[^"' ]+\.(mp3|m4a)/);
+          return { t: it.title, d: (it.pubDate || "").slice(0, 16), u: (it.enclosure && it.enclosure.link) || (m ? m[0] : "") };
+        });
+      }
+    } catch(e){}
+    return null;
+  }
+  function playEpisode(url, title){
+    if (!url) return;
+    streamName = title;
+    musicWanted = true;
+    document.getElementById("musicBtn").textContent = "⏸";
+    music.src = url;
+    music.volume = +document.getElementById("musicVol").value / 100;
+    document.getElementById("trackName").textContent = "🎙️ " + title.slice(0, 60);
+    music.play().catch(function(){ document.getElementById("trackName").textContent = "⚠️ Épisode indisponible"; });
+  }
+  const podRow = document.getElementById("podRow"), podList = document.getElementById("podList"), podStatus = document.getElementById("podStatus");
+  PODCASTS.forEach(function(p){
+    const b = document.createElement("button");
+    b.className = "mode"; b.textContent = p.n;
+    b.addEventListener("click", async function(){
+      document.querySelectorAll("#podRow .mode").forEach(function(x){ x.classList.toggle("on", x === b); });
+      podList.innerHTML = ""; podStatus.textContent = "Chargement des derniers épisodes…";
+      let eps = null;
+      for (const f of p.f) { eps = await fetchFeed(f); if (eps && eps.length) break; }
+      if (!eps || !eps.length) { podStatus.textContent = "⚠️ Flux introuvable pour " + p.n; return; }
+      podStatus.textContent = p.n + " · " + (eps[0].d || "") + " — appuie sur un épisode :";
+      eps.forEach(function(ep){
+        const d = document.createElement("div");
+        d.style.cssText = "display:flex;gap:8px;align-items:center;margin-top:8px";
+        const btn = document.createElement("button");
+        btn.className = "mode"; btn.textContent = "▶︎"; btn.style.flex = "0 0 auto";
+        btn.addEventListener("click", function(){ playEpisode(ep.u, ep.t); });
+        const lab = document.createElement("span");
+        lab.style.cssText = "flex:1;font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+        lab.textContent = ep.t + (ep.d ? " · " + ep.d : "");
+        d.appendChild(btn); d.appendChild(lab);
+        podList.appendChild(d);
+      });
+    });
+    podRow.appendChild(b);
+  });
+  document.querySelectorAll("#duckRow .mode").forEach(b => {
+    b.addEventListener("click", () => {
+      duckMode = b.dataset.d;
+      document.querySelectorAll("#duckRow .mode").forEach(x => x.classList.toggle("on", x === b));
+    });
+  });
+
+  let duckingNow = false, duckRestoreTimer = null;
+  // ---------- YouTube Music en audio : flux résolu via instances Piped ----------
+  const PIPED = [
+    "https://pipedapi.kavin.rocks",
+    "https://pipedapi.adminforge.de",
+    "https://api.piped.private.coffee",
+    "https://pipedapi.reallyaweso.me",
+    "https://pipedapi.drgns.space"
+  ];
+  async function piped(path){
+    for (const base of PIPED){
+      try {
+        const r = await fetch(base + path);
+        if (r.ok) { const j = await r.json(); if (j && !j.error) return j; }
+      } catch(e){}
+    }
+    return null;
+  }
+  async function resolveYtmAudio(vid){
+    const j = await piped("/streams/" + vid);
+    if (!j || !j.audioStreams) return null;
+    const s = j.audioStreams;
+    const m4a = s.find(x => (x.mimeType || "").indexOf("mp4") >= 0);
+    const hls = s.find(x => (x.url || "").indexOf("m3u8") >= 0);
+    const pick = m4a || hls; // Safari iOS : mp4 audio ou HLS natif (pas d'opus/webm)
+    return pick ? pick.url : null;
+  }
+  const ytmStatus = document.getElementById("ytmStatus");
+  function ytmRow(item, container){
+    const d = document.createElement("div");
+    d.style.cssText = "display:flex;gap:8px;align-items:center;margin-top:8px";
+    const play = document.createElement("button");
+    play.className = "mode"; play.textContent = "▶︎"; play.style.flex = "0 0 auto";
+    play.addEventListener("click", function(){
+      playlist = [{ name: item.title + " — " + (item.uploaderName || ""), vid: item.id, yt: true }];
+      trackIdx = -1; musicWanted = true;
+      document.getElementById("musicBtn").textContent = "⏸";
+      nextTrack();
+    });
+    const add = document.createElement("button");
+    add.className = "mode"; add.textContent = "＋"; add.style.flex = "0 0 auto";
+    add.addEventListener("click", function(){
+      playlist.push({ name: item.title + " — " + (item.uploaderName || ""), vid: item.id, yt: true });
+      ytmStatus.textContent = "File d'attente : " + playlist.length + " morceau(x)";
+    });
+    const lab = document.createElement("span");
+    lab.style.cssText = "flex:1;font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+    lab.textContent = item.title + " — " + (item.uploaderName || "") + (item.duration ? " · " + Math.round(item.duration/60) + " min" : "");
+    d.appendChild(play); d.appendChild(add); d.appendChild(lab);
+    container.appendChild(d);
+  }
+  document.getElementById("ytmGo").addEventListener("click", async function(){
+    const q = document.getElementById("ytmSearch").value.trim();
+    if (!q) return;
+    const box = document.getElementById("ytmResults");
+    box.innerHTML = ""; ytmStatus.textContent = "Recherche sur YouTube Music…";
+    const j = await piped("/search?q=" + encodeURIComponent(q) + "&filter=music_songs");
+    if (!j || !j.items || !j.items.length){
+      ytmStatus.textContent = "⚠️ Aucun résultat ou instances indisponibles, réessaie";
+      return;
+    }
+    ytmStatus.textContent = "Résultats YouTube Music — ▶︎ jouer, ＋ ajouter à la file :";
+    j.items.slice(0, 6).forEach(function(it){ ytmRow(it, box); });
+  });
+  async function loadYtmPlaylist(listId, silent){
+    ytmStatus.textContent = "Chargement de la playlist…";
+    const j = await piped("/playlists/" + listId);
+    if (!j || !j.relatedStreams || !j.relatedStreams.length){
+      ytmStatus.textContent = "⚠️ Playlist introuvable ou instances indisponibles";
+      return null;
+    }
+    playlist = j.relatedStreams.map(function(t){ return { name: t.title + " — " + (t.uploaderName || ""), vid: t.id, yt: true }; });
+    trackIdx = -1; musicWanted = true;
+    document.getElementById("musicBtn").textContent = "⏸";
+    ytmStatus.textContent = (j.name || "Playlist") + " : " + playlist.length + " morceaux — lecture…";
+    nextTrack();
+    return { id: listId, name: j.name || "Playlist " + listId.slice(0, 8) };
+  }
+  document.getElementById("ytmPlGo").addEventListener("click", async function(){
+    const u = document.getElementById("ytmPl").value.trim();
+    let listId = null;
+    try { listId = new URL(u).searchParams.get("list"); } catch(e){}
+    if (!listId){ ytmStatus.textContent = "Colle un lien de playlist (avec list=…)"; return; }
+    lastLoadedPl = await loadYtmPlaylist(listId, true);
+  });
+
+  // ---------- Playlists épinglées (mémorisées sur le téléphone) ----------
+  let lastLoadedPl = null;
+  function savedPls(){ try { return JSON.parse(localStorage.getItem("coachSavedPls") || "[]"); } catch(e){ return []; } }
+  function renderSavedPls(){
+    const box = document.getElementById("ytmSaved");
+    box.innerHTML = "";
+    const list = savedPls();
+    if (!list.length){ box.innerHTML = '<span style="font-size:12px;color:var(--mut)">Aucune playlist enregistrée — charge-en une puis épingle-la.</span>'; return; }
+    list.forEach(function(p, i){
+      const b = document.createElement("button");
+      b.className = "mode"; b.textContent = "▶︎ " + p.name.slice(0, 22);
+      b.addEventListener("click", function(){ loadYtmPlaylist(p.id, true); });
+      const del = document.createElement("button");
+      del.className = "mode"; del.textContent = "✕"; del.style.flex = "0 0 auto";
+      del.addEventListener("click", function(){
+        const l = savedPls(); l.splice(i, 1);
+        try { localStorage.setItem("coachSavedPls", JSON.stringify(l)); } catch(e){}
+        renderSavedPls();
+      });
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "display:flex;gap:4px";
+      wrap.appendChild(b); wrap.appendChild(del);
+      box.appendChild(wrap);
+    });
+  }
+  document.getElementById("ytmPin").addEventListener("click", function(){
+    if (!lastLoadedPl){ ytmStatus.textContent = "Charge d'abord une playlist avec son lien."; return; }
+    const l = savedPls();
+    if (!l.some(function(p){ return p.id === lastLoadedPl.id; })) l.push(lastLoadedPl);
+    try { localStorage.setItem("coachSavedPls", JSON.stringify(l)); } catch(e){}
+    renderSavedPls();
+    ytmStatus.textContent = "Playlist « " + lastLoadedPl.name + " » enregistrée ✔︎";
+  });
+  renderSavedPls();
+
+  // ---------- YouTube : lecteur intégré, volume contrôlable (ducking possible) ----------
+  let ytPlayer = null, ytActive = false, ytVol = 80, ytWasPlaying = false;
+  function ytDuck(){
+    if (!ytPlayer || !ytActive || !ytPlayer.getVolume) return;
+    try {
+      ytVol = ytPlayer.getVolume();
+      ytWasPlaying = ytPlayer.getPlayerState() === 1;
+      ytPlayer.setVolume(duckMode === "cut" ? 0 : Math.min(ytVol, 8));
+    } catch(e){}
+  }
+  function ytUnduck(){
+    if (!ytPlayer || !ytActive || !ytPlayer.setVolume) return;
+    try {
+      ytPlayer.setVolume(ytVol);
+      if (ytWasPlaying) ytPlayer.playVideo();
+    } catch(e){}
+  }
+  document.getElementById("ytGo").addEventListener("click", function(){
+    const u = document.getElementById("ytUrl").value.trim();
+    if (!u) return;
+    let q = null;
+    try { const url = new URL(u); q = { v: url.searchParams.get("v"), list: url.searchParams.get("list") }; } catch(e){}
+    if (!q) return;
+    ytActive = true;
+    musicWanted = false; try { music.pause(); } catch(e){}
+    const start = function(){
+      if (!ytPlayer){
+        ytPlayer = new YT.Player("ytPlayer", {
+          height: "180", width: "100%",
+          playerVars: { playsinline: 1 },
+          events: {
+            onReady: function(e){
+              e.target.setVolume(+document.getElementById("musicVol").value);
+              if (q.list) e.target.cuePlaylist({ list: q.list });
+              else if (q.v) e.target.loadVideoById(q.v);
+            }
+          }
+        });
+      } else if (q.list) { ytPlayer.cuePlaylist({ list: q.list }); }
+      else if (q.v) { ytPlayer.loadVideoById(q.v); }
+    };
+    if (window.YT && YT.Player) start();
+    else {
+      const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(s);
+      window.onYouTubeIframeAPIReady = start;
+    }
+  });
+
+  function duck(){
+    if (duckingNow) return;
+    duckingNow = true;
+    ytDuck();
+    if (!music.src) return;
+    if (duckMode === "cut") { music.pause(); }
+    else { music.volume = Math.min(music.volume, 0.08); }
+  }
+  function unduck(){
+    if (!duckingNow) return;
+    duckingNow = false;
+    ytUnduck();
+    const target = +document.getElementById("musicVol").value / 100;
+    if (duckMode === "cut") {
+      if (musicWanted) { music.volume = target; music.play().catch(function(){}); }
+    } else {
+      // remontée progressive du son
+      let v = music.volume, steps = 0;
+      const iv = setInterval(function(){
+        steps++; v = v + (target - v) * 0.4 + 0.02;
+        music.volume = Math.min(target, Math.max(0, v));
+        if (music.volume >= target - 0.01 || steps > 20) { music.volume = target; clearInterval(iv); }
+      }, 120);
+    }
+  }
+  function speak(txt){
+    if (!synth) return;
+    duck();
+    try {
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = "fr-FR"; u.rate = 1.05; u.pitch = 1;
+      const v = synth.getVoices().find(v => v.lang && v.lang.startsWith("fr"));
+      if (v) u.voice = v;
+      u.onend = unduck; u.onerror = unduck;
+      synth.speak(u);
+      if (duckRestoreTimer) clearTimeout(duckRestoreTimer);
+      duckRestoreTimer = setTimeout(unduck, 20000); // filet de sécurité
+    } catch(e){ unduck(); }
+  }
+  function unlockVoice(){ voiceUnlocked = true; try{ const u=new SpeechSynthesisUtterance(" "); u.volume=0; synth.speak(u);}catch(e){} }
+  if (synth) synth.onvoiceschanged = function(){};
+
+  // ---------- Anti-verrouillage : audio silencieux bouclé + MediaSession ----------
+  const ka = document.getElementById("keepAlive");
+  function silentWav(sec){
+    const rate = 22050, n = rate * sec;
+    const buf = new Uint8Array(44 + n * 2);
+    const dv = new DataView(buf.buffer);
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) buf[o+i] = s.charCodeAt(i); };
+    w(0, "RIFF"); dv.setUint32(4, 36 + n*2, true); w(8, "WAVE"); w(12, "fmt ");
+    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, rate, true); dv.setUint32(28, rate*2, true);
+    dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, "data"); dv.setUint32(40, n*2, true);
+    for (let i = 0; i < n; i++) dv.setInt16(44 + i*2, (Math.random()*6 - 3) | 0, true); // bruit imperceptible
+    let s = "";
+    for (let i = 0; i < buf.length; i += 8192) s += String.fromCharCode.apply(null, buf.subarray(i, i+8192));
+    return "data:audio/wav;base64," + btoa(s);
+  }
+  ka.src = silentWav(3);
+  if ("mediaSession" in navigator) {
+    try {
+      navigator.mediaSession.metadata = new window.MediaMetadata({ title: "Coach 10 km", artist: "Prêt", album: "Urban Trail des Lumières" });
+      ["pause", "stop"].forEach(a => { try { navigator.mediaSession.setActionHandler(a, () => {}); } catch(e){} });
+    } catch(e){}
+  }
+  function updateMediaSession(){
+    if (!("mediaSession" in navigator)) return;
+    try {
+      const s = steps && steps[stepIdx];
+      navigator.mediaSession.metadata = new window.MediaMetadata({
+        title: s ? s.n : "Coach 10 km",
+        artist: (totalDist/1000).toFixed(1) + " km · " + fmtDur(elapsed),
+        album: "Urban Trail des Lumières"
+      });
+    } catch(e){}
+  }
+
+  const fmtPace = s => Math.floor(s/60) + ":" + String(Math.round(s%60)).padStart(2,"0");
+  const fmtSpeak = s => Math.floor(s/60) + " minutes " + (s%60>=10 ? Math.round(s%60) : "0"+Math.round(s%60));
+  const fmtDur = s => Math.floor(s/60) + ":" + String(Math.round(s%60)).padStart(2,"0");
+
+  // ---------- Presets ----------
+  // step: {n:nom, t:"warm"|"int"|"rec"|"race"|"free", d:durée_s ou null, k:distance_km ou null, p:allure_cible_s (min/km), r:[min,max]}
+  const M = s => Math.round(s); // 4:15 -> s*60
+  const pace = m => Math.round(m*60 + 0); // "4:15" passe par ci-dessous
+  const P = (min,sec) => min*60+sec;
+  const PRESETS = {
+    mar8: { label:"Mar 8 déc.", desc:"Dernière dure : 2×2 km + 2×400 m", steps:[
+      {n:"Échauffement 20 min", t:"warm", d:1200, p:null},
+      {n:"Bloc 1 : 2 km à 4:15", t:"int", k:2, p:P(4,15), r:[P(4,10),P(4,20)]},
+      {n:"Récup 2 min", t:"rec", d:120},
+      {n:"Bloc 2 : 2 km à 4:15", t:"int", k:2, p:P(4,15), r:[P(4,10),P(4,20)]},
+      {n:"Récup 2 min", t:"rec", d:120},
+      {n:"400 m à 3:45 (1/2)", t:"int", k:0.4, p:P(3,45), r:[P(3,38),P(3,52)]},
+      {n:"Récup 1 min", t:"rec", d:60},
+      {n:"400 m à 3:45 (2/2)", t:"int", k:0.4, p:P(3,45), r:[P(3,38),P(3,52)]},
+      {n:"Retour au calme 10 min", t:"free", d:600, p:null}
+    ]},
+    jeu10: { label:"Jeu 10 déc.", desc:"Déblocage : 6×30 s", steps:[
+      {n:"Échauffement 20 min", t:"warm", d:1200, p:null},
+      {n:"Ligne droite 1", t:"sprint", d:30, p:P(4,10)},
+      {n:"Récup 30 s", t:"rec", d:30},
+      {n:"Ligne droite 2", t:"sprint", d:30, p:P(4,10)},
+      {n:"Récup 30 s", t:"rec", d:30},
+      {n:"Ligne droite 3", t:"sprint", d:30, p:P(4,10)},
+      {n:"Récup 30 s", t:"rec", d:30},
+      {n:"Ligne droite 4", t:"sprint", d:30, p:P(4,10)},
+      {n:"Récup 30 s", t:"rec", d:30},
+      {n:"Ligne droite 5", t:"sprint", d:30, p:P(4,10)},
+      {n:"Récup 30 s", t:"rec", d:30},
+      {n:"Ligne droite 6", t:"sprint", d:30, p:P(4,10)},
+      {n:"Retour au calme 10 min", t:"free", d:600, p:null}
+    ]},
+    course: { label:"Sam 12 déc. 🏁", desc:"COURSE : 10 km à 4:15-4:18", steps:[
+      {n:"Échauffement 15 min", t:"warm", d:900, p:null},
+      {n:"Ligne droite 1/3", t:"sprint", d:12, p:P(4,10)},
+      {n:"Récup 40 s", t:"rec", d:40},
+      {n:"Ligne droite 2/3", t:"sprint", d:12, p:P(4,10)},
+      {n:"Récup 40 s", t:"rec", d:40},
+      {n:"Ligne droite 3/3", t:"sprint", d:12, p:P(4,10)},
+      {n:"Placement au départ", t:"rec", d:60},
+      {n:"10 km — allure course", t:"race", k:10, p:P(4,15), r:[P(4,15),P(4,18)]}
+    ]},
+    libre: { label:"Libre", desc:"Allure + distance au choix", custom:true, steps:null}
+  };
+
+  const presetsEl = document.getElementById("presets");
+  Object.keys(PRESETS).forEach(id => {
+    const p = PRESETS[id];
+    const b = document.createElement("button");
+    b.className = "preset"; b.dataset.id = id;
+    b.innerHTML = "<b>" + p.label + "</b><span>" + p.desc + "</span>";
+    b.onclick = () => selectPreset(id);
+    presetsEl.appendChild(b);
+  });
+
+  let current = null, steps = null;
+  function selectPreset(id){
+    current = id;
+    document.querySelectorAll(".preset").forEach(b => b.classList.toggle("on", b.dataset.id === id));
+    document.getElementById("customCard").style.display = PRESETS[id].custom ? "block" : "none";
+    document.getElementById("stepName").textContent = PRESETS[id].custom ? "Séance libre" : PRESETS[id].desc;
+  }
+  selectPreset("mar8");
+
+  function buildSteps(){
+    if (current !== "libre") return PRESETS[current].steps;
+    const pv = (document.getElementById("custPace").value || "4:15").split(":");
+    const p = (+pv[0])*60 + (+pv[1] || 0);
+    const k = parseFloat(document.getElementById("custKm").value || "4");
+    return [
+      {n:"Échauffement 15 min", t:"warm", d:900, p:null},
+      {n:k + " km à " + fmtPace(p), t:"int", k:k, p:p, r:[p-5,p+5]},
+      {n:"Retour au calme 10 min", t:"free", d:600, p:null}
+    ];
+  }
+
+  // ---------- GPS ----------
+  let watch = null, running = false, t0 = 0, elapsed = 0;
+  let pts = []; // {t, d} cumulés
+  let totalDist = 0, lastPos = null;
+  function hav(a, b){
+    const R = 6371000, r = Math.PI/180;
+    const dLat = (b.coords.latitude - a.coords.latitude) * r;
+    const dLon = (b.coords.longitude - a.coords.longitude) * r;
+    const s = Math.sin(dLat/2)**2 + Math.cos(a.coords.latitude*r)*Math.cos(b.coords.latitude*r)*Math.sin(dLon/2)**2;
+    return 2 * R * Math.asin(Math.sqrt(s));
+  }
+  function onPos(p){
+    const acc = p.coords.accuracy || 10;
+    if (acc > 40) return; // GPS trop imprécis (urbain)
+    const now = performance.now()/1000;
+    if (lastPos){
+      const d = hav(lastPos, p);
+      const dt = Math.max(0.5, (p.timestamp - lastPos.timestamp)/1000);
+      if (d/dt > 8) { return; } // saut GPS aberrant
+      totalDist += d;
+    }
+    lastPos = p;
+    pts.push({t: now, d: totalDist});
+    if (pts.length > 400) pts.shift();
+  }
+  function smoothedPace(){
+    // allure sur la fenêtre ~300 m (ou 60 s min)
+    const now = performance.now()/1000;
+    for (let i = pts.length - 1; i > 0; i--){
+      const dd = totalDist - pts[i].d;
+      const dt = now - pts[i].t;
+      if (dd >= 300 || dt >= 75){
+        if (dd < 15) return null; // quasi immobile
+        return (dt/dd) * 1000;
+      }
+    }
+    return null;
+  }
+
+  // ---------- Moteur de séance ----------
+  let stepIdx = -1, stepStart = {t:0, d:0}, lastCue = -1, kmCount = 0, stepKm = 0, said30 = false;
+  const logEl = document.getElementById("log");
+  function log(msg, voice){
+    const d = new Date();
+    const line = document.createElement("div");
+    line.textContent = fmtDur(elapsed) + " · " + msg;
+    if (voice) line.className = "v";
+    logEl.prepend(line);
+  }
+  function say(msg, cue){
+    log("🔊 " + msg, true);
+    if (voiceOn) speak(msg);
+  }
+
+  function nextStep(){
+    stepIdx++;
+    if (stepIdx >= steps.length){ finish(); return; }
+    const s = steps[stepIdx];
+    stepStart = {t: elapsed, d: totalDist};
+    lastCue = -1; said30 = false; stepKm = 0;
+    document.getElementById("stepName").textContent = s.n;
+    if (s.t === "warm") say("Échauffement. " + (s.d/60) + " minutes, tranquille, respiration 3-3.");
+    else if (s.t === "int") say(s.n + ". Pars à " + fmtSpeak(s.p) + " par kilomètre, régulier dès le départ.", "block");
+    else if (s.t === "rec") say("Récupération " + (s.d/60) + " minutes. Respire, relâche les épaules.");
+    else if (s.t === "sprint") say("Ligne droite ! " + s.d + " secondes rapides mais contrôlées.", "block");
+    else if (s.t === "race") say("C'est parti ! 10 kilomètres. Premier kilomètre à " + fmtSpeak(P(4,20)) + " maximum, ne pars pas trop vite.", "block");
+    else if (s.t === "free") say("Retour au calme, souple 10 minutes.");
+    updateMediaSession();
+  }
+  function finish(){
+    say("Séance terminée. " + (totalDist/1000).toFixed(2) + " kilomètres. Bien joué !", "done");
+    stopRun();
+    document.getElementById("stepName").textContent = "✅ Séance terminée";
+  }
+
+  function paceFeedback(s, pace, atDist){
+    const okLow = s.r ? s.r[0] : s.p - 4, okHigh = s.r ? s.r[1] : s.p + 5;
+    const el = document.getElementById("bigPace");
+    el.textContent = fmtPace(pace);
+    el.className = pace < okLow ? "fast" : pace > okHigh ? "slow" : "good";
+    // annonce aux 500 m dans les blocs, au km en course
+    const cueKm = s.t === "race" ? 1 : 0.5;
+    const cue = Math.floor(atDist / cueKm);
+    if (cue === lastCue) return;
+    lastCue = cue;
+    if (cue === 0) return; // pas de feedback avant le premier demi-kilomètre / kilomètre
+    let msg, cueName;
+    if (pace < okLow - 4){ msg = fmtSpeak(pace) + " par kilomètre. Trop rapide ! Ralentis."; cueName = "fast"; }
+    else if (pace < okLow){ msg = fmtSpeak(pace) + ". Légèrement trop rapide, tiens-toi."; cueName = "fast"; }
+    else if (pace > okHigh + 6){ msg = fmtSpeak(pace) + ". Trop lent, accélère nettement."; cueName = "slow"; }
+    else if (pace > okHigh){ msg = fmtSpeak(pace) + ". Un poil trop lent, relance."; cueName = "slow"; }
+    else { msg = fmtSpeak(pace) + " par kilomètre. Parfait, continue."; cueName = "perfect"; }
+    if (s.t === "race"){
+      const km = cue;
+      if (km === 1) msg = "Kilomètre 1 : " + fmtSpeak(pace) + " par kilomètre. Rappelle-toi : pas plus vite que 4 minutes 25.";
+      else if (km === 8) msg = "Kilomètre 8. " + fmtSpeak(pace) + ". Si les jambes sont là, c'est le moment : accélère vers 4 minutes 05 à 4 minutes 10.";
+      else msg = "Kilomètre " + km + " : " + msg;
+    }
+    say(msg, cueName);
+  }
+
+  // lignes droites (déblocage / avant course)
+  let wakeLock = null;
+  async function keepAwake(){
+    try { wakeLock = await navigator.wakeLock.request("screen"); } catch(e){}
+  }
+
+  function tick(){
+    if (!running) return;
+    elapsed = (performance.now()/1000) - t0;
+    document.getElementById("time").textContent = fmtDur(elapsed);
+    document.getElementById("dist").textContent = (totalDist/1000).toFixed(2) + " km";
+    const s = steps[stepIdx];
+    if (!s) return;
+    const stepDist = (totalDist - stepStart.d) / 1000; // km dans l'étape
+    const stepTime = elapsed - stepStart.t;
+
+    if (s.t === "int" || s.t === "race"){
+      const pace = smoothedPace();
+      if (pace) paceFeedback(s, pace, stepDist);
+      // fin d'étape
+      if (stepDist >= s.k){
+        const avg = (stepTime/stepDist);
+        say("Bloc terminé ! " + fmtSpeak(Math.round(avg)) + " par kilomètre de moyenne. " + (s.t==="race" ? "" : "Récupération."));
+        if (s.t === "race") finish(); else nextStep();
+        return;
+      }
+    } else if (s.d != null){
+      // étapes à durée
+      if (s.t === "warm" && !said30 && stepTime >= s.d/2){ said30 = true; say("Moitié de l'échauffement."); }
+      if (s.t === "rec" && !said30 && stepTime >= s.d - 30){ said30 = true; say("Trente secondes.", "count"); }
+      if (s.t === "rec" && !lastCue && stepTime >= s.d - 60 && s.d >= 120){ lastCue = 0; say("Une minute.", "count"); }
+      if (stepTime >= s.d){ nextStep(); return; }
+    }
+    if (Math.floor(elapsed) % 10 === 0) updateMediaSession();
+    if (running) requestAnimationFrame(tick);
+  }
+  // Battement de cœur quand l'écran est verrouillé : l'audio silencieux continue,
+  // ses événements timeupdate pilotent le moteur.
+  ka.addEventListener("timeupdate", function(){ if (running) tick(); });
+
+  document.getElementById("startBtn").addEventListener("click", function(){
+    if (running) { stopRun(); return; }
+    unlockVoice();
+    try { ka.volume = 0.5; ka.play(); } catch(e){} // garde le GPS actif écran verrouillé
+    steps = buildSteps();
+    if (!steps) return;
+    running = true; t0 = performance.now()/1000; elapsed = 0;
+    totalDist = 0; lastPos = null; pts = []; kmCount = 0;
+    this.textContent = "⏸ Arrêter"; this.classList.add("on");
+    keepAwake();
+    watch = navigator.geolocation.watchPosition(onPos, err => log("⚠️ GPS : " + err.message), {enableHighAccuracy:true, maximumAge:1000, timeout:8000});
+    nextStep();
+    tick();
+  });
+  function stopRun(){
+    running = false;
+    if (watch != null) navigator.geolocation.clearWatch(watch);
+    watch = null;
+    try { ka.pause(); } catch(e){}
+    if (wakeLock) { try{ wakeLock.release(); }catch(e){} wakeLock = null; }
+    const b = document.getElementById("startBtn");
+    b.textContent = "▶︎ Démarrer"; b.classList.remove("on");
+  }
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    stopRun(); stepIdx = -1;
+    document.getElementById("bigPace").textContent = "–:––";
+    document.getElementById("bigPace").className = "";
+    document.getElementById("dist").textContent = "0,00 km";
+    document.getElementById("time").textContent = "0:00";
+    document.getElementById("stepName").textContent = "Prêt";
+    logEl.innerHTML = "";
+  });
+  document.getElementById("voiceBtn").addEventListener("click", function(){
+    voiceOn = !voiceOn;
+    document.getElementById("voiceState").textContent = voiceOn ? "ON" : "OFF";
+    if (!voiceOn) try{ synth.cancel(); }catch(e){}
+    log(voiceOn ? "🔊 Voix activée" : "🔇 Voix coupée");
+  });
+  document.getElementById("testBtn").addEventListener("click", function(){
+    unlockVoice();
+    say("Coach vocal prêt. Mardi, premier bloc : 2 kilomètres à 4 minutes 15. On vise 8 minutes 30.");
+  });
+})();
+</script>
+</body>
+</html>
