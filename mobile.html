@@ -88,7 +88,7 @@
 <main>
   <div class="hero">
     <div class="card"><div class="k">Course dans</div><div class="v" id="cd">—</div></div>
-    <div class="card"><div class="k">Fait</div><div class="v">5/15</div></div>
+    <div class="card"><div class="k">Fait</div><div class="v">6/15</div></div>
     <div class="card"><div class="k">Volume S1</div><div class="v">22,8 km</div></div>
   </div>
 
@@ -234,7 +234,7 @@
 
   const race = new Date("2026-12-12T09:00:00Z");
   document.getElementById("cd").textContent = Math.max(0, Math.ceil((race - new Date()) / 86400000)) + " j";
-  document.getElementById("upd").textContent = "Mis à jour le 6 déc. 2026";
+  document.getElementById("upd").textContent = "Mis à jour le 7 déc.";
   const btns = document.querySelectorAll("nav button");
   btns.forEach(b => b.onclick = () => {
     btns.forEach(x => x.classList.toggle("on", x === b));
