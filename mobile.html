@@ -70,6 +70,7 @@
   .sess.old { display: none; }
   body.showOld .sess.old { display: flex; }
   .updated { text-align: center; color: var(--mut); font-size: 11px; margin-top: 14px; }
+<style>.sess.today .dot{box-shadow:0 0 0 3px var(--acc);}</style>
 </style>
 </head>
 <body>
@@ -82,7 +83,7 @@
   <button id="fsBtn" onclick="fsHelp()" title="Plein écran (iPhone)" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:5px 7px;font-size:14px;cursor:pointer;color:inherit;line-height:1">⛶</button>
   <button id="themeBtn" title="Jour / Nuit">🌙</button>
 </header>
-<div id="majLine" style="font-size:10px;opacity:.5;text-align:center;padding:2px 0">MAJ —</div>
+<div id="majLine" style="font-size:10px;opacity:.5;text-align:center;padding:2px 0">MAJ 07/12/2026 15:50</div>
 
 
 <main>
@@ -261,7 +262,9 @@
     }
     window.toggleOld = function(){ document.body.classList.toggle("showOld"); label(); };
     label();
-  })();
+    function markToday(){var d=new Date(Date.now()+3600000).toISOString().slice(0,10);document.querySelectorAll(".sess").forEach(function(el){if(el.getAttribute("data-date")===d){el.classList.add("today");}});}
+  markToday();
+})();
 
   // Thème jour/nuit : auto selon lever/coucher du soleil (Paris), bouton manuel prioritaire
   const LAT = 48.8988, LON = 2.3815;
@@ -347,13 +350,7 @@
     var p2=function(n){return("0"+n).slice(-2);};
     return "MAJ "+p2(d.getUTCDate())+"/"+p2(d.getUTCMonth()+1)+"/"+d.getUTCFullYear()+" "+p2(d.getUTCHours())+":"+p2(d.getUTCMinutes());
   }
-  function updMaj(){
-    getStates(function(s){
-      if(s&&s.timestamp&&maj){maj.textContent=fmtMaj(s.timestamp);}
-    });
-  }
-  updMaj();
-  window.coachOpen=function(){msg.textContent="";loadLast();updMaj();modal.style.display="flex";};
+    window.coachOpen=function(){msg.textContent="";loadLast();modal.style.display="flex";};
   window.coachClose=function(){modal.style.display="none";};
   modal.addEventListener("click",function(e){if(e.target===modal)coachClose();});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")coachClose();});
@@ -381,8 +378,7 @@
           clearInterval(iv);
           msg.textContent=(s.ok?"✔ ":"✖ ")+s.message;
           loadLast();
-          updMaj();
-          setTimeout(function(){coachClose();},5000);
+                    setTimeout(function(){coachClose();},5000);
         }
       });
       if(tries>30){clearInterval(iv);msg.textContent="✖ Pas de réponse du serveur, réessaie plus tard.";}
