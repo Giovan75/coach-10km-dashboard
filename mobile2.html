@@ -1,0 +1,399 @@
+
+<!doctype html>
+<!-- retry r1796650885 -->
+<!-- rebuild 2026-12-07 13:29 -->
+<!-- build ff777fc -->
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Coach 10 km</title>
+<meta http-equiv="refresh" content="300" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Coach 10 km" />
+<meta name="theme-color" content="#0b1220" />
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    --bg: #0b1220; --card: #131c2e; --txt: #e6edf7; --mut: #8b9bb4;
+    --acc: #4f8cff; --ok: #34d399; --warn: #fbbf24; --race: #f87171;
+    --border: #1f2c44; --nav: #101a2c;
+  }
+  body[data-theme="day"] {
+    --bg: #f1f5f9; --card: #ffffff; --txt: #0f172a; --mut: #64748b;
+    --ok: #16a34a; --warn: #b45309; --race: #dc2626;
+    --border: #e2e8f0; --nav: #ffffff;
+  }
+  body { margin: 0; background: var(--bg); color: var(--txt); font-size: 15px; transition: background .3s, color .3s; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--nav); padding: calc(14px + env(safe-area-inset-top)) 16px 10px; display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border); }
+  header h1 { margin: 0; font-size: 17px; }
+  header .sub { color: var(--mut); font-size: 12.5px; margin-top: 2px; }
+  #themeBtn { background: none; border: 1px solid var(--border); color: var(--txt); border-radius: 999px; font-size: 16px; padding: 6px 11px; cursor: pointer; }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: var(--nav); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
+  main { padding: 4px 14px 84px; }
+  .hero { display: flex; gap: 10px; margin-bottom: 14px; }
+  .hero .card { flex: 1; text-align: center; padding: 14px 8px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+  .card .k { color: var(--mut); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+  .card .v { font-size: 24px; font-weight: 800; margin-top: 4px; }
+  .card .v.race { color: var(--race); }
+  .sess { display: flex; gap: 12px; padding: 13px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); margin-bottom: 10px; align-items: flex-start; }
+  .sess.today { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
+  .dot { flex: 0 0 auto; width: 62px; height: 66px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 700; line-height: 1.3; }
+  .dot .wk { font-size: 11.5px; font-weight: 700; }
+  .dot .d { font-size: 21px; }
+  .run { background: #16324f; color: #7db4ff; } .pool { background: #123343; color: #56c8e8; }
+  .gym { background: #33301a; color: #fbbf24; } .rest { background: #1d2434; color: #8b9bb4; }
+  .race { background: #3a1520; color: #f87171; }
+  .sess .body { flex: 1; min-width: 0; }
+  .sess .t { font-weight: 700; font-size: 14px; }
+  .sess .d { color: var(--mut); font-size: 12.5px; margin-top: 3px; line-height: 1.45; }
+  .sess .r { font-size: 12.5px; margin-top: 6px; color: var(--ok); }
+  .sess .r.warn { color: var(--warn); }
+  .pill { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; }
+  .pill.done { background: #123627; color: var(--ok); } .pill.late { background: #3a2f10; color: var(--warn); } .pill.racep { background: #3a1520; color: var(--race); } .pill.todo { background: #232c3d; color: var(--mut); }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #101a2c; border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
+  nav button { flex: 1; background: none; border: 0; color: var(--mut); font: inherit; font-size: 11.5px; font-weight: 600; padding: 10px 0 9px; }
+  nav button.on { color: var(--acc); }
+  nav span { display: block; font-size: 17px; }
+  .hidden { display: none; }
+  h2 { font-size: 13px; color: var(--mut); text-transform: uppercase; letter-spacing: .06em; margin: 18px 2px 10px; }
+  ul { margin: 0; padding-left: 18px; line-height: 1.75; font-size: 14px; }
+  .warnbox { background: #2a230d; border: 1px solid #574a17; border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-top: 12px; }
+  .src { color: var(--mut); font-size: 11.5px; margin-top: 10px; line-height: 1.5; }
+  .zones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .zones .card { padding: 10px 12px; }
+  .zones .v { font-size: 15px; font-weight: 700; }
+  .oldbtn { background: var(--card); border: 1px solid var(--border); color: var(--mut); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; margin: 0; white-space: nowrap; }
+  .sess.old { display: none; }
+  body.showOld .sess.old { display: flex; }
+  .updated { text-align: center; color: var(--mut); font-size: 11px; margin-top: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🏁 Coach 10 km</h1>
+    <div class="sub">Urban Trail des Lumières · 12 déc. 2026 · objectif ~43:00 · <a href="index.html" style="color:var(--acc)">🖥️ desktop</a> · <a href="coach-vocal.html" style="color:var(--acc)">🎧 coach</a></div>
+  </div>
+  <button id="coachFab" onclick="coachOpen()" title="Pointer ma séance" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:6px 9px;font-size:15px;cursor:pointer;color:inherit">📲</button>
+  <button id="fsBtn" onclick="fsHelp()" title="Plein écran (iPhone)" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:5px 7px;font-size:14px;cursor:pointer;color:inherit;line-height:1">⛶</button>
+  <button id="themeBtn" title="Jour / Nuit">🌙</button>
+</header>
+<div id="majLine" style="font-size:10px;opacity:.5;text-align:center;padding:2px 0">MAJ —</div>
+
+
+<main>
+  <div class="hero">
+    <div class="card"><div class="k">Course dans</div><div class="v" id="cd">—</div></div>
+    <div class="card"><div class="k">Fait</div><div class="v">6/15</div></div>
+    <div class="card"><div class="k">Volume S1</div><div class="v">22,8 km</div></div>
+  </div>
+
+
+
+  <div id="tab-sessions">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:18px 2px 10px">
+      <h2 style="margin:0">Planning & réalisé</h2>
+      <button id="oldBtn" class="oldbtn" onclick="toggleOld()">👁️ Passées</button>
+    </div>
+    <div class="sess" data-date="2026-11-28"><div class="dot rest"><span class="wk">S1 · sam</span><span class="d">28</span>NOV</div><div class="body">
+      <div class="t">Repos <span class="pill done">fait</span></div>
+      <div class="d">Sortie endurance avancée ici</div>
+      <div class="r warn">Endurance 10,7 km · 1:00:32 · 5:40/km · FC 143/181 · Effort 73 — trop lent (−25 à −45 s/km), fait la veille</div>
+    </div></div>
+    <div class="sess" data-date="2026-11-29"><div class="dot run"><span class="wk">S1 · dim</span><span class="d">29</span>NOV</div><div class="body">
+      <div class="t">Endurance <span class="pill done">fait le 28/11</span></div>
+      <div class="d">60–70 min à 4:55–5:15/km + 5×30s accélérations</div>
+      <div class="r">Déplacée au samedi 28</div>
+    </div></div>
+    <div class="sess" data-date="2026-11-30"><div class="dot pool"><span class="wk">S1 · lun</span><span class="d">30</span>NOV</div><div class="body">
+      <div class="t">Piscine – récupération <span class="pill todo">non fait</span></div>
+      <div class="d">30–40 min nage souple + 10 min aquajogging</div>
+      <div class="r warn">Aucune trace Strava reçue</div>
+    </div></div>
+    <div class="sess done" data-date="2026-12-01"><div class="dot run"><span class="wk">S1 · mar</span><span class="d">1</span>DÉC</div><div class="body">
+      <div class="t">Seuil + allure <span class="pill done">fait</span></div>
+      <div class="d">20 min échauff. + 3×8 min à 4:10–4:15/km (récup 2 min) + 15 min froid</div>
+      <div class="r">10,32 km · 53:36 · FC 148/176 · Effort 90 — rép. à 4:25/4:29 et un bloc à 3:40 : allure de seuil irrégulière, verrouiller le rythme</div>
+    </div></div>
+    <div class="sess" data-date="2026-12-02"><div class="dot gym"><span class="wk">S1 · mer</span><span class="d">2</span>DÉC</div><div class="body">
+      <div class="t">Renforcement <span class="pill done">fait</span></div>
+      <div class="d">Circuit core coureur (24 ex.) : <b>Gainage 6 min</b> · <b>Abdos 6 min</b> · <b>Ponts 6 min</b> · <b>Hanches 6 min</b> — 15 s de récup entre chaque exercice</div>
+      <div class="r">Workout Strava · 33 min · FC 105/129 · conforme au planning</div>
+    </div></div>
+    <div class="sess" data-date="2026-12-03"><div class="dot run"><span class="wk">S1 · jeu</span><span class="d">3</span>DÉC</div><div class="body">
+      <div class="t">VMA courte <span class="pill done">fait le 4/12</span></div>
+      <div class="d">20 min échauff. + 10×400 m à 3:45–3:50/km (récup 1 min) + 10 min froid</div>
+      <div class="r">Run du 4 déc : 10×400 m · 10,41 km · 58:53 · FC 158/187 · Effort 149 — rép. 3:28–4:10/km (moy. ~3:53 vs cible 3:45–3:50), 3 dernières dans la zone ; récup ~1:40 au lieu de 60 s ; pas de GPS (allures indicatives) ; fatigue marquée à J-8</div>
+    </div></div>
+    <div class="sess" data-date="2026-12-04"><div class="dot pool"><span class="wk">S1 · ven</span><span class="d">4</span>DÉC</div><div class="body">
+      <div class="t">Piscine – récupération <span class="pill late">remplacée</span></div>
+      <div class="d">30 min nage facile</div>
+      <div class="r warn">Non faite — créneau occupé par la VMA reportée du 3 déc ; à J-8, récupération stricte ce week-end (repos sam 5), ne pas compenser</div>
+    </div></div>
+    <div class="sess" data-date="2026-12-05"><div class="dot rest"><span class="wk">S1 · sam</span><span class="d">5</span>DÉC</div><div class="body">
+      <div class="t">Repos</div>
+    </div></div>
+    <div class="sess today" data-date="2026-12-06"><div class="dot run"><span class="wk">S1 · dim</span><span class="d">6</span>DÉC</div><div class="body">
+      <div class="t">Allure course <span class="pill done">fait</span></div>
+      <div class="d">15 min échauff. + 4 km continu à 4:15–4:18/km + 10 min froid</div>
+      <div class="r warn">Run · 8,06 km · 43:49 · FC 159,5/187 · Effort 115 — bloc 4 km (km 3-6) : 4:08 / 4:16 / 4:21 / 4:39 (moy 4:21 vs 4:15-4:18), départ trop rapide puis fade ; fatigue résiduelle</div>
+    </div></div>
+    <div class="sess" data-date="2026-12-07"><div class="dot pool"><span class="wk">S2 · lun</span><span class="d">7</span>DÉC</div><div class="body">
+      <div class="t">Piscine – récupération</div>
+      <div class="d">30 min nage souple</div>
+    </div></div>
+    <div class="sess" data-date="2026-12-08"><div class="dot run"><span class="wk">S2 · mar</span><span class="d">8</span>DÉC</div><div class="body">
+      <div class="t">Dernière dure (taper)</div>
+      <div class="d">20 min échauff. + 2×2 km à 4:15/km (récup 2 min) + 2×400 m à 3:45/km + 10 min froid</div>
+    </div></div>
+    <div class="sess" data-date="2026-12-09"><div class="dot gym"><span class="wk">S2 · mer</span><span class="d">9</span>DÉC</div><div class="body">
+      <div class="t">Renforcement léger</div>
+      <div class="d">Gainage 3×40s + fentes sans charge 2×10/j</div>
+    </div></div>
+    <div class="sess" data-date="2026-12-10"><div class="dot run"><span class="wk">S2 · jeu</span><span class="d">10</span>DÉC</div><div class="body">
+      <div class="t">Déblocage</div>
+      <div class="d">20 min échauff. + 6×30s à allure 10 km + 10 min souple</div>
+    </div></div>
+    <div class="sess" data-date="2026-12-11"><div class="dot pool"><span class="wk">S2 · ven</span><span class="d">11</span>DÉC</div><div class="body">
+      <div class="t">Piscine très souple ou repos</div>
+      <div class="d">20–25 min selon fatigue</div>
+    </div></div>
+    <div class="sess" data-date="2026-12-12"><div class="dot race"><span class="wk">S2 · sam</span><span class="d">12</span>DÉC</div><div class="body">
+      <div class="t">COURSE 10 km <span class="pill racep">🏁</span></div>
+      <div class="d">15 min échauff. progressif + 3 lignes droites + 10 km à 4:15–4:18/km. 1er km ≤ 4:25, accélérer 4:05–4:10 au 8e si les jambes répondent</div>
+    </div></div>
+  </div>
+
+  <div id="tab-nutrition" class="hidden">
+    <h2>Zones & allures (VDOT ≈ 51)</h2>
+    <div class="zones">
+      <div class="card"><div class="k">Endurance</div><div class="v">4:55–5:15</div></div>
+      <div class="card"><div class="k">Seuil</div><div class="v">4:10–4:18</div></div>
+      <div class="card"><div class="k">Allure 10 km</div><div class="v">4:15–4:20</div></div>
+      <div class="card"><div class="k">VMA</div><div class="v">3:40–3:50</div></div>
+    </div>
+            <h2>🔎 Dernière séance au prisme nutrition (allure course · 6 déc.)</h2>
+    <ul>
+      <li><b>Sortie d'après-midi (15h05) de 43:49, effort relatif 115</b> : élevé pour une moyenne de 5:26/km. FC moyenne 159,5 et FC max 187 sur une séance d'allure modérée traduisent une dérive cardiaque compatible avec des réserves glucidiques basses ou la fatigue accumulée depuis la VMA du 4 déc. : l'organisme tire plus sur le glycogène quand les réserves s'épuisent (positions ACSM/AND/DC).</li>
+      <li><b>657 kcal dépensées à J-6</b> : à compenser dans les 30-60 min par <b>≈ 72-86 g de glucides + 20-25 g de protéines</b> : <b>400 ml de lait chocolaté + 1 banane</b>, ou <b>200 g de fromage blanc + 2 c. à s. de miel + 1 banane + 3 petits-beurre</b>, puis repas complet dans les 2 h.</li>
+      <li><b>Taper J-6, pas de restriction</b> : base de féculents à chaque repas, 3 fruits + 2 laitages par jour, une portion de protéines à chaque repas, <b>≈ 1,4 L d'eau par jour</b> (ANSES). Dormir tôt ce soir : les nuits du 9 au 11 approchent, la surcompensation se prépare maintenant.</li>
+    </ul>
+        <h2>🍽️ Préparer la séance de lundi 7 déc. (piscine récupération)</h2>
+    <ul>
+      <li><b>Dimanche soir</b> : dîner normal à base glucidique (pâtes ou riz + protéines + légumes), hydratation régulière ; c'est aussi la préparation de la dernière séance dure de mardi 8.</li>
+      <li><b>Lundi avant la piscine</b> : aucune contrainte : intensité faible, un repas normal 2-3 h avant suffit ; boire de l'eau régulièrement dans la journée.</li>
+      <li><b>Pendant la piscine (30 min souple)</b> : eau selon soif, rien d'obligatoire.</li>
+      <li><b>Après la piscine</b> : collation légère si faim (1 laitage + 1 fruit), repas normal ensuite ; pas de compensation calorique nécessaire pour ~30 min d'aisance.</li>
+      <li><b>Mardi 8 (dernière dure : 2×2 km à 4:15 + 2×400 m)</b> : petit-déjeuner <b>≈ 70-140 g de glucides</b> 2-3 h avant (3 tranches de pain + miel + 1 banane + jus de fruits), et dans l'heure après : <b>≈ 72-86 g de glucides + 20-25 g de protéines</b> (lait chocolaté + banane).</li>
+    </ul>
+    <h2>🥗 Repères généraux</h2>
+    <ul>
+      <li><b>Taper (72 kg)</b> : chaque repas avec une base de féculents (pâtes, riz, pain), 3 fruits et 2 laitages par jour, une portion de protéines (viande, poisson, oeufs ou fromage blanc) à chaque repas · <b>≈ 1,4 L d'eau par jour</b> · alcool limité. Le besoin précis du jour te sera rappelé quotidiennement.</li>
+      <li><b>Jour J, 3 h avant</b> : petit-déj glucidique ≈ 70–140 g (1–2 g/kg), pauvre en fibres et graisses · café si habitude.</li>
+      <li><b>Pendant</b> : rien d'obligatoire sur 10 km (~43 min) · eau selon soif.</li>
+      <li><b>Caféine (option)</b> : 3–6 mg/kg 45–60 min avant, seulement si déjà testée à l'entraînement.</li>
+      <li><b>Après</b> : glucides + ~20 g protéines dans l'heure.</li>
+    </ul>
+    <div class="warnbox">⚠️ Rien de nouveau le jour J. Compléments seulement à preuve et certifiés anti-dopage. Carence, perte de poids ou symptômes (FC anormale, douleurs, vertiges) → médecin ou diététicien du sport.</div>
+    <div class="src">Sources : ACSM/AND/DC « Nutrition and Athletic Performance » (2016) · consensus IOC · positions ISSN · ANSES · EFSA.</div>
+  </div>
+
+  <div id="tab-regles" class="hidden">
+    <h2>🎯 Règles d'or</h2>
+    <ul>
+      <li>Rien de nouveau la dernière semaine (chaussures, nutrition, parcours).</li>
+      <li>Dormir 7h30+ les nuits du 9 au 11 : la surcompensation se fait là.</li>
+      <li>Douleur en semaine 1 → remplacer la qualitative par de la piscine.</li>
+      <li>Samedi = repos (exception : course du 12 déc.).</li>
+    </ul>
+    <h2>🔄 Après la course</h2>
+    <ul>
+      <li>Objectif 40 min : ~3 mois de travail structuré (VDA + seuil progressif, VDOT visé ≈ 55), plan à construire après le 12 déc.</li>
+    </ul>
+    <div class="updated" id="upd"></div>
+  </div>
+</main>
+
+<nav>
+  <button class="on" data-t="sessions"><span>📅</span>Séances</button>
+  <button data-t="nutrition"><span>🥗</span>Nutrition</button>
+  <button data-t="regles"><span>🎯</span>Règles</button>
+</nav>
+
+<script>
+  function fsHelp(){
+    alert("Plein écran sur iPhone :\n\n1. Bouton Partager (carré avec une flèche ⬆︎)\n2. « Sur l'écran d'accueil »\n3. Ajouter\n\nEnsuite, ouvre le dashboard depuis l'écran d'accueil : il s'affichera en plein écran, sans barres Safari.");
+  }
+  if (window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches) {
+    document.getElementById("fsBtn").style.display = "none";
+  }
+
+  const race = new Date("2026-12-12T09:00:00Z");
+  document.getElementById("cd").textContent = Math.max(0, Math.ceil((race - new Date()) / 86400000)) + " j";
+  document.getElementById("upd").textContent = "Mis à jour le 7 déc.";
+  const btns = document.querySelectorAll("nav button");
+  btns.forEach(b => b.onclick = () => {
+    btns.forEach(x => x.classList.toggle("on", x === b));
+    ["sessions", "nutrition", "regles"].forEach(t =>
+      document.getElementById("tab-" + t).classList.toggle("hidden", t !== b.dataset.t));
+    window.scrollTo(0, 0);
+  });
+
+  // Masquer par défaut les séances J-3 et plus anciennes, bouton pour les afficher
+  (function(){
+    var oldCount = 0;
+    var today = new Date(); today.setHours(0,0,0,0);
+    var cutoff = new Date(today.getTime() - 3*86400000);
+    document.querySelectorAll(".sess[data-date]").forEach(function(s){
+      var d = new Date(s.dataset.date + "T00:00:00");
+      if (d <= cutoff) { s.classList.add("old"); oldCount++; }
+    });
+    var b = document.getElementById("oldBtn");
+    if (!oldCount) { b.style.display = "none"; return; }
+    function label(){
+      b.textContent = (document.body.classList.contains("showOld") ? "🙈" : "👁️")
+        + " Passées (" + oldCount + ")";
+    }
+    window.toggleOld = function(){ document.body.classList.toggle("showOld"); label(); };
+    label();
+  })();
+
+  // Thème jour/nuit : auto selon lever/coucher du soleil (Paris), bouton manuel prioritaire
+  const LAT = 48.8988, LON = 2.3815;
+  function sunTimes(date) {
+    const rad = Math.PI / 180, lat = LAT * rad;
+    const dayMs = 86400000, J1970 = 2440588, J2000 = 2451545;
+    const toJulian = d => d.valueOf() / dayMs - 0.5 + J1970;
+    const fromJulian = j => new Date((j + 0.5 - J1970) * dayMs);
+    const julianCycle = Math.round(toJulian(date) - J2000 - 0.0009 - (LON / 360));
+    const approxSolarNoon = (0.0009 + LON / 360 + julianCycle) + J2000;
+    const solarMeanAnomaly = d => (357.5291 + 0.98560028 * (d - J2000)) % 360;
+    const eqOfCenter = M => 1.9148 * Math.sin(M * rad) + 0.02 * Math.sin(2 * M * rad) + 0.0003 * Math.sin(3 * M * rad);
+    const M = solarMeanAnomaly(approxSolarNoon), C = eqOfCenter(M);
+    const eclipticLong = (M + C + 180 + 102.9372) % 360;
+    const decl = Math.asin(Math.sin(eclipticLong * rad) * Math.sin(23.44 * rad));
+    const solarNoonFrac = (approxSolarNoon - J2000 - 0.0009);
+    const hourAngle = Math.acos((Math.sin(-0.833 * rad) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl))) / rad;
+    const solarTransit = fromJulian(J2000 + solarNoonFrac);
+    const half = hourAngle / 360;
+    return { sunrise: new Date(solarTransit.valueOf() - half * dayMs), sunset: new Date(solarTransit.valueOf() + half * dayMs) };
+  }
+  const saved = (() => { try { return localStorage.getItem("theme"); } catch (e) { return null; } })();
+  const now = new Date();
+  if (saved) {
+    setTheme(saved, false);
+  } else {
+    try {
+      const { sunrise, sunset } = sunTimes(now);
+      setTheme(now < sunrise || now > sunset ? "night" : "day", false);
+    } catch (e) { setTheme("night", false); }
+  }
+  function setTheme(t, save) {
+    document.body.dataset.theme = t;
+    document.getElementById("themeBtn").textContent = t === "day" ? "🌙" : "☀️";
+    if (save) { try { localStorage.setItem("theme", t); } catch (e) {} }
+  }
+  document.getElementById("themeBtn").onclick = () => {
+    const cur = document.body.dataset.theme;
+    setTheme(cur === "day" ? "night" : "day", true);
+  };
+</script>
+
+<div id="coachModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))">
+  <div style="background:var(--card);color:inherit;border:1px solid var(--border);border-radius:16px;padding:18px;max-width:320px;width:100%">
+    <div style="font-weight:700;margin-bottom:12px">📲 Pointer ma séance</div>
+    <input id="coachPin" type="password" inputmode="numeric" placeholder="Code PIN" style="width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:15px;background:transparent;color:inherit">
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button id="btnDone" style="flex:1;background:#16a34a;color:#fff;border:none;border-radius:12px;padding:10px;font-weight:600;cursor:pointer">✅ Fait</button>
+      <button id="btnMissed" style="flex:1;background:#e11d48;color:#fff;border:none;border-radius:12px;padding:10px;font-weight:600;cursor:pointer">❌ Non fait</button>
+    </div>
+    <div id="coachMsg" style="margin-top:10px;font-size:13px;min-height:18px"></div>
+    <div id="coachLast" style="margin-top:6px;font-size:11.5px;opacity:.7"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var URL="https://webhooks.mistral.ai/providers/custom/sources/01a241a2-509d-7645-a18b-b2cde5113d86",SECRET="yQM30sgwVFr0Hbj7AUXF",STATE="https://raw.githubusercontent.com/Giovan75/coach-10km-dashboard/main/coach-button-state.json",STATE2="https://giovan75.github.io/coach-10km-dashboard/coach-button-state.json",DEVICE="https://raw.githubusercontent.com/Giovan75/coach-10km-dashboard/main/coach-device.json";
+  var modal=document.getElementById("coachModal"),pin=document.getElementById("coachPin"),msg=document.getElementById("coachMsg"),last=document.getElementById("coachLast"),maj=document.getElementById("majLine");
+  if(pin){pin.style.display="none";}
+  function getKey(cb){
+    var k=null;
+    try{k=localStorage.getItem("coachDeviceKey");}catch(e){}
+    if(k){cb(k);return;}
+    fetch(DEVICE+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){
+      if(d&&d.key){try{localStorage.setItem("coachDeviceKey",d.key);}catch(e){}cb(d.key);}else{cb(null);}
+    }).catch(function(){cb(null);});
+  }
+  function getStates(cb){
+    Promise.all([
+      fetch(STATE+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).catch(function(){return null;}),
+      fetch(STATE2+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).catch(function(){return null;})
+    ]).then(function(a){
+      var s=null;
+      for(var i=0;i<a.length;i++){
+        if(a[i]&&a[i].timestamp&&(!s||new Date(a[i].timestamp)>new Date(s.timestamp))){s=a[i];}
+      }
+      cb(s);
+    });
+  }
+  function fmtMaj(ts){
+    var d=new Date(new Date(ts).getTime()+3600000);
+    var p2=function(n){return("0"+n).slice(-2);};
+    return "MAJ "+p2(d.getUTCDate())+"/"+p2(d.getUTCMonth()+1)+"/"+d.getUTCFullYear()+" "+p2(d.getUTCHours())+":"+p2(d.getUTCMinutes());
+  }
+  function updMaj(){
+    getStates(function(s){
+      if(s&&s.timestamp&&maj){maj.textContent=fmtMaj(s.timestamp);}
+    });
+  }
+  updMaj();
+  window.coachOpen=function(){msg.textContent="";loadLast();updMaj();modal.style.display="flex";};
+  window.coachClose=function(){modal.style.display="none";};
+  modal.addEventListener("click",function(e){if(e.target===modal)coachClose();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")coachClose();});
+  function loadLast(){
+    getStates(function(s){
+      if(s){last.textContent="Dernier pointage : "+s.date+" · "+(s.ok?"✔ ":"✖ ")+s.message;}
+      else{last.textContent="";}
+    });
+  }
+  function send(action){
+    getKey(function(k){
+      if(!k){msg.textContent="✖ Clé d'appareil indisponible, recharge la page.";return;}
+      var sentAt=Date.now();
+      msg.textContent="Envoi en cours…";
+      var payload=JSON.stringify({action:action,key:k});
+      crypto.subtle.importKey("raw",new TextEncoder().encode(SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]).then(function(k2){return crypto.subtle.sign("HMAC",k2,new TextEncoder().encode(payload));}).then(function(sig){var hex=Array.prototype.map.call(new Uint8Array(sig),function(b){return("0"+b.toString(16)).slice(-2);}).join("");fetch(URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=UTF-8","Content-Language":hex},body:payload});msg.textContent="Envoyé… réponse dans un instant.";poll(sentAt);},function(){msg.textContent="✖ Signature impossible.";});
+    });
+  }
+  function poll(sentAt){
+    var tries=0;
+    var iv=setInterval(function(){
+      tries++;
+      getStates(function(s){
+        if(s&&s.timestamp&&new Date(s.timestamp).getTime()>=sentAt-5000){
+          clearInterval(iv);
+          msg.textContent=(s.ok?"✔ ":"✖ ")+s.message;
+          loadLast();
+          updMaj();
+          setTimeout(function(){coachClose();},5000);
+        }
+      });
+      if(tries>30){clearInterval(iv);msg.textContent="✖ Pas de réponse du serveur, réessaie plus tard.";}
+    },4000);
+  }
+  document.getElementById("btnDone").addEventListener("click",function(){send("done");});
+  document.getElementById("btnMissed").addEventListener("click",function(){
+    if(confirm("Séance reportée au lendemain ?\n\nOK = reportée au lendemain\nAnnuler = séance annulée")){send("missed_shifted");}
+    else if(confirm("Séance annulée ? OK pour confirmer.")){send("missed_cancelled");}
+  });
+})();
+</script>
+</body>
+</html>
