@@ -1,7 +1,7 @@
 {
   "date": "2026-12-07",
   "action": "done",
-  "ok": false,
-  "message": "Aucune séance Strava trouvée pour le 2026-12-07 : rien n'a été marqué (0 activité(s) synchronisée(s)).",
-  "timestamp": "2026-12-07T13:25:44.819754+00:00"
+  "ok": true,
+  "message": "Séance du 2026-12-07 marquée comme faite et synchronisée (1 activité(s)).",
+  "timestamp": "2026-12-07T14:06:01.896577+00:00"
 }
