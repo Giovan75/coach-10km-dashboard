@@ -125,7 +125,7 @@
 </script>
 <script>
 (function(){
-  var URL="https://webhooks.mistral.ai/providers/custom/sources/01a241a2-509d-7645-a18b-b2cde5113d86",SECRET="yQM30sgwVFr0Hbj7AUXF",STATE="https://raw.githubusercontent.com/Giovan75/coach-10km-dashboard/main/coach-button-state.json",DEVICE="https://raw.githubusercontent.com/Giovan75/coach-10km-dashboard/main/coach-device.json";
+  var URL="https://webhooks.mistral.ai/providers/custom/sources/01a241a2-509d-7645-a18b-b2cde5113d86",SECRET="yQM30sgwVFr0Hbj7AUXF",STATE="https://raw.githubusercontent.com/Giovan75/coach-10km-dashboard/main/coach-button-state.json",STATE2="https://giovan75.github.io/coach-10km-dashboard/coach-button-state.json",DEVICE="https://raw.githubusercontent.com/Giovan75/coach-10km-dashboard/main/coach-device.json";
   var modal=document.getElementById("coachModal"),pin=document.getElementById("coachPin"),msg=document.getElementById("coachMsg"),last=document.getElementById("coachLast"),maj=document.getElementById("majLine");
   if(pin){pin.style.display="none";}
   function getKey(cb){
@@ -136,25 +136,38 @@
       if(d&&d.key){try{localStorage.setItem("coachDeviceKey",d.key);}catch(e){}cb(d.key);}else{cb(null);}
     }).catch(function(){cb(null);});
   }
+  function getStates(cb){
+    Promise.all([
+      fetch(STATE+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).catch(function(){return null;}),
+      fetch(STATE2+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).catch(function(){return null;})
+    ]).then(function(a){
+      var s=null;
+      for(var i=0;i<a.length;i++){
+        if(a[i]&&a[i].timestamp&&(!s||new Date(a[i].timestamp)>new Date(s.timestamp))){s=a[i];}
+      }
+      cb(s);
+    });
+  }
   function fmtMaj(ts){
     var d=new Date(new Date(ts).getTime()+3600000);
     var p2=function(n){return("0"+n).slice(-2);};
     return "MAJ "+p2(d.getUTCDate())+"/"+p2(d.getUTCMonth()+1)+"/"+d.getUTCFullYear()+" "+p2(d.getUTCHours())+":"+p2(d.getUTCMinutes());
   }
   function updMaj(){
-    fetch(STATE+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(s){
+    getStates(function(s){
       if(s&&s.timestamp&&maj){maj.textContent=fmtMaj(s.timestamp);}
-    }).catch(function(){});
+    });
   }
   updMaj();
-  window.coachOpen=function(){msg.textContent="";loadLast();modal.style.display="flex";};
+  window.coachOpen=function(){msg.textContent="";loadLast();updMaj();modal.style.display="flex";};
   window.coachClose=function(){modal.style.display="none";};
   modal.addEventListener("click",function(e){if(e.target===modal)coachClose();});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")coachClose();});
   function loadLast(){
-    fetch(STATE+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(s){
-      last.textContent="Dernier pointage : "+s.date+" · "+(s.ok?"✔ ":"✖ ")+s.message;
-    }).catch(function(){last.textContent="";});
+    getStates(function(s){
+      if(s){last.textContent="Dernier pointage : "+s.date+" · "+(s.ok?"✔ ":"✖ ")+s.message;}
+      else{last.textContent="";}
+    });
   }
   function send(action){
     getKey(function(k){
@@ -162,14 +175,14 @@
       var sentAt=Date.now();
       msg.textContent="Envoi en cours…";
       var payload=JSON.stringify({action:action,key:k});
-      crypto.subtle.importKey("raw",new TextEncoder().encode(SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]).then(function(k2){return crypto.subtle.sign("HMAC",k2,new TextEncoder().encode(payload));}).then(function(sig){var hex=Array.prototype.map.call(new Uint8Array(sig),function(b){return("0"+b.toString(16)).slice(-2);}).join("");fetch(URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=UTF-8","Content-Language":hex},body:payload});msg.textContent="Envoyé… réponse dans un instant.";poll(sentAt);updMaj();},function(){msg.textContent="✖ Signature impossible.";});
+      crypto.subtle.importKey("raw",new TextEncoder().encode(SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]).then(function(k2){return crypto.subtle.sign("HMAC",k2,new TextEncoder().encode(payload));}).then(function(sig){var hex=Array.prototype.map.call(new Uint8Array(sig),function(b){return("0"+b.toString(16)).slice(-2);}).join("");fetch(URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=UTF-8","Content-Language":hex},body:payload});msg.textContent="Envoyé… réponse dans un instant.";poll(sentAt);},function(){msg.textContent="✖ Signature impossible.";});
     });
   }
   function poll(sentAt){
     var tries=0;
     var iv=setInterval(function(){
       tries++;
-      fetch(STATE+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(s){
+      getStates(function(s){
         if(s&&s.timestamp&&new Date(s.timestamp).getTime()>=sentAt-5000){
           clearInterval(iv);
           msg.textContent=(s.ok?"✔ ":"✖ ")+s.message;
@@ -177,7 +190,7 @@
           updMaj();
           setTimeout(function(){coachClose();},5000);
         }
-      }).catch(function(){});
+      });
       if(tries>30){clearInterval(iv);msg.textContent="✖ Pas de réponse du serveur, réessaie plus tard.";}
     },4000);
   }
