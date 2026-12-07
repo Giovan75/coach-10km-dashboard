@@ -40,7 +40,6 @@
   .card .v { font-size: 24px; font-weight: 800; margin-top: 4px; }
   .card .v.race { color: var(--race); }
   .sess { display: flex; gap: 12px; padding: 13px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); margin-bottom: 10px; align-items: flex-start; }
-  .sess.today { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
   .dot { flex: 0 0 auto; width: 62px; height: 66px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 700; line-height: 1.3; }
   .dot .wk { font-size: 11.5px; font-weight: 700; }
   .dot .d { font-size: 21px; }
@@ -262,7 +261,7 @@
     }
     window.toggleOld = function(){ document.body.classList.toggle("showOld"); label(); };
     label();
-    function markToday(){var d=new Date(Date.now()+3600000).toISOString().slice(0,10);document.querySelectorAll(".sess").forEach(function(el){if(el.getAttribute("data-date")===d){el.classList.add("today");}});}
+    function markToday(){var d=new Date(Date.now()+3600000).toISOString().slice(0,10);var el=document.querySelector('.sess[data-date="'+d+'"]');if(!el){var all=document.querySelectorAll(".sess");for(var i=all.length-1;i>=0;i--){if(all[i].innerHTML.indexOf("pill done")!==-1){el=all[i];break;}}}if(el){el.classList.add("today");}}
   markToday();
 })();
 
