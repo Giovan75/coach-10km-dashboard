@@ -31,7 +31,7 @@ jobs:
       - name: Double verification (pages live)
         run: |
           base="${{ steps.deployment.outputs.page_url }}"
-          for f in mobile2.html mobile.html index.html coach-vocal.html; do
+          for f in mobile.html index.html coach-vocal.html; do
             ok=0
             for i in 1 2 3 4 5; do
               code=$(curl -s -o /dev/null -w "%{http_code}" "$base$f?v=$(date +%s)")
