@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-07",
-  "action": "done",
+  "date": "2026-12-08",
+  "action": "auto",
   "ok": true,
-  "message": "Séance du 2026-12-07 marquée comme faite et synchronisée (1 activité(s)).",
-  "timestamp": "2026-12-07T14:06:01.896577+00:00"
+  "message": "Auto : séance marquée faite (Run)",
+  "timestamp": "2026-12-08T15:00:21.985425+00:00"
 }
