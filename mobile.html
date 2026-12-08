@@ -1,6 +1,6 @@
 
 <!doctype html>
-<!-- fix-ring-2026-12-08-t17 -->
+<!-- v4-2026-12-08-anneau-volume-400 -->
 <!-- rebuild 2026-12-07 13:29 -->
 <!-- build ff777fc -->
 <html lang="fr">
@@ -69,7 +69,7 @@
   .sess.old { display: none; }
   body.showOld .sess.old { display: flex; }
   .updated { text-align: center; color: var(--mut); font-size: 11px; margin-top: 14px; }
-<style>.sess.today .dot{box-shadow:0 0 0 3px var(--acc);}</style>
+  .sess.today .dot { box-shadow: 0 0 0 3px var(--acc); }
 </style>
 </head>
 <body>
@@ -89,7 +89,7 @@
   <div class="hero">
     <div class="card"><div class="k">Course dans</div><div class="v" id="cd">—</div></div>
     <div class="card"><div class="k">Fait</div><div class="v">7/15</div></div>
-    <div class="card"><div class="k">Volume S1</div><div class="v">22,8 km</div></div>
+    <div class="card"><div class="k" id="wkVolK">Volume S2</div><div class="v" id="wkVol">18,2 km</div></div>
   </div>
 
 
@@ -150,7 +150,7 @@
     <div class="sess" data-date="2026-12-08"><div class="dot run"><span class="wk">S2 · mar</span><span class="d">8</span>DÉC</div><div class="body">
       <div class="t">Dernière dure (taper) <span class="pill done">fait</span></div>
       <div class="d">20 min échauff. + 2×2 km à 4:15/km (récup 2 min) + 2×400 m à 3:45/km + 10 min froid</div>
-      <div class="r">Run · 9,36 km · 0:53:22 · FC 147/180 · Effort 82 — 2×2 km : 4:24 puis 4:18/km (cible 4:15, bien régulé) ; effort 82 vs 115 le 6 déc : fraîcheur du taper à J-4</div>
+      <div class="r">Run · 9,36 km · 0:53:22 · FC 147/180 · Effort 82 — 2×2 km : 4:24 puis 4:18/km (cible 4:24→4:18, mieux régulé, leçon du 6 déc. appliquée) ; 2×400 m : ~3:30–3:50/km affichés mais GPS urbain bruité (FC 118–153 : indicatif), la 1re coupée par un arrêt ; récup ~3:10 ; effort 82 vs 115 : fraîcheur du taper à J-4</div>
     </div></div>
     <div class="sess" data-date="2026-12-09"><div class="dot gym"><span class="wk">S2 · mer</span><span class="d">9</span>DÉC</div><div class="body">
       <div class="t">Renforcement léger</div>
@@ -264,6 +264,25 @@
     function markToday(){var d=new Date(Date.now()+3600000).toISOString().slice(0,10);var el=document.querySelector('.sess[data-date="'+d+'"]');if(!el){var all=document.querySelectorAll(".sess");for(var i=all.length-1;i>=0;i--){if(all[i].innerHTML.indexOf("pill done")!==-1){el=all[i];break;}}}if(el){el.classList.add("today");}}
   markToday();
 })();
+
+  // Volume de la semaine en cours (dimanche -> samedi) : somme des km des séances faites de la semaine
+  (function(){
+    var all=document.querySelectorAll(".sess[data-date]");
+    var now=new Date();
+    var ws=new Date(now.getFullYear(),now.getMonth(),now.getDate()-now.getDay());
+    var tot=0;
+    for(var i=0;i<all.length;i++){
+      var s=all[i];
+      var d=new Date(s.getAttribute("data-date")+"T00:00:00");
+      if(d<ws||d>now)continue;
+      if(s.innerHTML.indexOf("pill done")===-1)continue;
+      var r=s.querySelector(".r"); if(!r)continue;
+      var km=(r.textContent||"").match(/(\d+(?:[.,]\d+)?)\s*km/);
+      if(km)tot+=parseFloat(km[1].replace(",","."));
+    }
+    var v=document.getElementById("wkVol");
+    if(v)v.textContent=(Math.round(tot*10)/10).toFixed(1).replace(".",",")+" km";
+  })();
 
   // Thème jour/nuit : auto selon lever/coucher du soleil (Paris), bouton manuel prioritaire
   const LAT = 48.8988, LON = 2.3815;

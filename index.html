@@ -47,7 +47,7 @@
     <div class="card"><div class="k">Course dans</div><div class="v" id="countdown">—</div></div>
     <div class="card"><div class="k">Séances faites</div><div class="v ok">7 / 15</div></div>
     <div class="card"><div class="k">Conformité planning</div><div class="v ok">7 / 9 (78 %)</div></div>
-    <div class="card"><div class="k">Volume semaine 1</div><div class="v">22,8 km</div></div>
+    <div class="card"><div class="k">Volume semaine 2</div><div class="v" id="wkVol">18,2 km</div></div>
   </div>
 
 
@@ -85,7 +85,7 @@
         <tr><td>Sam 5 déc</td><td><span class="badge rest-badge">Repos</span></td><td>—</td><td>—</td><td>—</td></tr>
         <tr class="done"><td>Dim 6 déc</td><td><span class="badge done-badge">Fait</span> <span class="badge plan-badge">Allure course</span> 4 km continu</td><td>4:15–4:18</td><td>Run · 8,06 km · 43:49 · 5:26/km · FC 159,5/187 · Effort 115</td><td>⚠︎ Bloc 4 km (km 3-6) : 4:08 / 4:16 / 4:21 / 4:39 (moy 4:21 vs 4:15-4:18) : départ trop rapide puis fade +31 s ; FC max 187 dès l'échauff. → fatigue résiduelle</td></tr>
                 <tr class="done"><td>Lun 7 déc</td><td><td><span class="badge rest-badge">Piscine</span> 30 min souple</td></td><td><td>—</td></td><td>Swim · 0.75 km · 0:32:15 · FC 132 bpm · 324 kcal</td><td>✔︎ Réalisée, pointée via le dashboard</td></tr>
-                <tr class="done"><td>Mar 8 déc</td><td><td><span class="badge plan-badge">Dernière dure</span> 2×2 km + 2×400 m</td></td><td><td>4:15 / 3:45</td></td><td>Run · 9.36 km · 0:53:22 · 5:42/km · FC 147.4/180.0 · Effort 82.0</td><td>✔︎ Réalisée, pointée via le dashboard</td></tr>
+                <tr class="done"><td>Mar 8 déc</td><td><td><span class="badge plan-badge">Dernière dure</span> 2×2 km + 2×400 m</td></td><td><td>4:15 / 3:45</td></td><td>Run · 9.36 km · 0:53:22 · 5:42/km · FC 147.4/180.0 · Effort 82.0</td><td>✔︎ Réalisée — 2×2 km : 8:47 (4:24/km) puis 8:36 (4:18/km) vs cible 4:15, mieux régulé (leçon du 6 déc. appliquée) ; 2×400 m : ~3:30–3:50/km affichés mais GPS urbain bruité (FC 118–153 : indicatif), la 1re coupée par un arrêt ; récup ~3:10 au lieu de 2 min ; effort 82 vs 115 (6 déc.) et 149 (4 déc.) : fraîcheur du taper à J-4</td></tr>
         <tr><td>Mer 9 déc</td><td><span class="badge rest-badge">Renforcement léger</span></td><td>—</td><td>—</td><td>—</td></tr>
         <tr><td>Jeu 10 déc</td><td><span class="badge plan-badge">Déblocage</span> 6×30 s</td><td>4:15–4:20</td><td>—</td><td>—</td></tr>
         <tr><td>Ven 11 déc</td><td><span class="badge rest-badge">Piscine souple ou repos</span></td><td>—</td><td>—</td><td>—</td></tr>
@@ -200,6 +200,29 @@
     else if(confirm("Séance annulée ? OK pour confirmer.")){send("missed_cancelled");}
   });
 })();
+</script>
+<script>
+  // Volume de la semaine en cours (dimanche -> samedi) : somme des km des lignes faites
+  (function(){
+    var MO={jan:0,"fév":1,mar:2,avr:3,mai:4,juin:5,juil:6,"août":7,sep:8,oct:9,nov:10,"déc":11};
+    var now=new Date();
+    var ws=new Date(now.getFullYear(),now.getMonth(),now.getDate()-now.getDay());
+    var tot=0;
+    var rows=document.querySelectorAll("tr.done");
+    for(var i=0;i<rows.length;i++){
+      var tds=rows[i].querySelectorAll("td"); if(!tds.length)continue;
+      var m=(tds[0].textContent||"").match(/(\d{1,2})\s+([^\s]+)/); if(!m)continue;
+      var mo=MO[m[2]]; if(mo===undefined)continue;
+      var d=new Date(now.getFullYear(),mo,parseInt(m[1],10));
+      if(d<ws||d>now)continue;
+      for(var j=1;j<tds.length;j++){
+        var km=(tds[j].textContent||"").match(/(\d+(?:[.,]\d+)?)\s*km/);
+        if(km){tot+=parseFloat(km[1].replace(",","."));break;}
+      }
+    }
+    var v=document.getElementById("wkVol");
+    if(v)v.textContent=(Math.round(tot*10)/10).toFixed(1).replace(".",",")+" km";
+  })();
 </script>
 </body>
 </html>
