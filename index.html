@@ -216,7 +216,7 @@
       var d=new Date(now.getFullYear(),mo,parseInt(m[1],10));
       if(d<ws||d>now)continue;
       for(var j=1;j<tds.length;j++){
-        var km=(tds[j].textContent||"").match(/(\d+(?:[.,]\d+)?)\s*km/);
+        var km=(tds[j].textContent||"").match(/·\s*(\d+(?:[.,]\d+)?)\s*km/);
         if(km){tot+=parseFloat(km[1].replace(",","."));break;}
       }
     }
