@@ -23,11 +23,6 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-      - id: deployment
-        uses: actions/deploy-pages@v4
       - name: Horodater MAJ (heure de Paris, identique sur toutes les pages)
         run: |
           ts="MAJ $(TZ=Europe/Paris date '+%d/%m/%Y %H:%M')"
@@ -35,6 +30,11 @@ jobs:
             sed -E -i "s#MAJ [0-9]{2}/[0-9]{2}/[0-9]{4} [0-9]{2}:[0-9]{2}#$ts#g" "$f"
           done
           echo "MAJ horodate : $ts"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
       - name: Double verification (pages live)
         run: |
           base="${{ steps.deployment.outputs.page_url }}"
