@@ -23,6 +23,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/configure-pages@v5
+      - name: Marquer la séance du jour (anneau, côté serveur)
+        run: |
+          d=$(TZ=Europe/Paris date '+%Y-%m-%d')
+          sed -i 's/class="sess today"/class="sess"/g' mobile.html
+          sed -i "s/class=\"sess\" data-date=\"$d\"/class=\"sess today\" data-date=\"$d\"/" mobile.html
+          echo "Séance du jour marquée : $d"
       - name: Horodater MAJ (heure de Paris, identique sur toutes les pages)
         run: |
           ts="MAJ $(TZ=Europe/Paris date '+%d/%m/%Y %H:%M')"

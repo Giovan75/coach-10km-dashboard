@@ -1,6 +1,6 @@
 
 <!doctype html>
-<!-- retry2-r1796746656899 -->
+<!-- ring-v5-carte-2026-12-08 -->
 <!-- rebuild 2026-12-07 13:29 -->
 <!-- build ff777fc -->
 <html lang="fr">
@@ -40,6 +40,7 @@
   .card .v { font-size: 24px; font-weight: 800; margin-top: 4px; }
   .card .v.race { color: var(--race); }
   .sess { display: flex; gap: 12px; padding: 13px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); margin-bottom: 10px; align-items: flex-start; }
+  .sess.today { border-color: var(--acc); box-shadow: 0 0 0 2px var(--acc); }
   .dot { flex: 0 0 auto; width: 62px; height: 66px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 700; line-height: 1.3; }
   .dot .wk { font-size: 11.5px; font-weight: 700; }
   .dot .d { font-size: 21px; }
@@ -69,7 +70,6 @@
   .sess.old { display: none; }
   body.showOld .sess.old { display: flex; }
   .updated { text-align: center; color: var(--mut); font-size: 11px; margin-top: 14px; }
-  .sess.today .dot { box-shadow: 0 0 0 3px var(--acc); }
 </style>
 </head>
 <body>
@@ -147,7 +147,7 @@
       <div class="d">30 min nage souple</div>
       <div class="r">Swim · 0,75 km · 32:15 · FC 132 bpm · 324 kcal — pointée via le dashboard</div>
     </div></div>
-    <div class="sess" data-date="2026-12-08"><div class="dot run"><span class="wk">S2 · mar</span><span class="d">8</span>DÉC</div><div class="body">
+    <div class="sess today" data-date="2026-12-08"><div class="dot run"><span class="wk">S2 · mar</span><span class="d">8</span>DÉC</div><div class="body">
       <div class="t">Dernière dure (taper) <span class="pill done">fait</span></div>
       <div class="d">20 min échauff. + 2×2 km à 4:15/km (récup 2 min) + 2×400 m à 3:45/km + 10 min froid</div>
       <div class="r">Run · 9,36 km · 0:53:22 · FC 147/180 · Effort 82 — 2×2 km : 4:24 puis 4:18/km (cible 4:15, mieux régulé, leçon du 6 déc. appliquée) ; 2×400 m : ~3:30–3:50/km affichés mais GPS urbain bruité (FC 118–153 : indicatif), la 1re coupée par un arrêt ; récup ~3:10 ; effort 82 vs 115 : fraîcheur du taper à J-4</div>
