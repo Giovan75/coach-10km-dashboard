@@ -1,0 +1,9 @@
+Seance: 10k J-2 - Run – Déblocage (6x30s)
+Date: 2026-12-10T08:52:34Z
+Distance: 6.28 km
+Temps de deplacement: 2392 s
+FC moyenne: 155.1
+FC max: 205.0
+Denivele: 14.2 m
+Calories: 534
+Effort relatif: 89.0
