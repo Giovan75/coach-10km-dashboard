@@ -1,0 +1,9 @@
+Seance: Swim
+Date: 2026-12-11T12:58:35Z
+Distance: 0.4 km
+Temps de deplacement: 1026 s
+FC moyenne: 
+FC max: 
+Denivele: 0 m
+Calories: na
+Effort relatif: None
