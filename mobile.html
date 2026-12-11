@@ -81,13 +81,13 @@
   <button id="fsBtn" onclick="fsHelp()" title="Plein écran (iPhone)" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:5px 7px;font-size:14px;cursor:pointer;color:inherit;line-height:1">⛶</button>
   <button id="themeBtn" title="Jour / Nuit">🌙</button>
 </header>
-<div id="majLine" style="font-size:10px;opacity:.5;text-align:center;padding:2px 0">MAJ 10/12/2026 10:44</div>
+<div id="majLine" style="font-size:10px;opacity:.5;text-align:center;padding:2px 0">MAJ 11/12/2026 17:00</div>
 
 
 <main>
   <div class="hero">
     <div class="card"><div class="k">Course dans</div><div class="v" id="cd">—</div></div>
-    <div class="card"><div class="k">Fait</div><div class="v">7/15</div></div>
+    <div class="card"><div class="k">Fait</div><div class="v">9/15</div></div>
     <div class="card"><div class="k" id="wkVolK">Volume S2</div><div class="v" id="wkVol">18,2 km</div></div>
   </div>
 
@@ -160,9 +160,9 @@
       <div class="d">20 min échauff. + 6×30s à allure 10 km + 10 min souple</div>
       <div class="r">10k J-2 - Run – Déblocage (6x30s) : 6.28 km · 0:39:52 · FC 155/205 · Effort 89.0 — 6 blocs de 30–33 s ; à 4:01/km en moyenne (3:51/4:13/3:57/3:49/4:22/3:53) ; FC de bloc 140–169 ; récup. flottantes ~93 s ; échauff. 14 min 7:06/km (prévu 20 min : écourté) ; retour au calme 14 min 6:27/km ; FC max 205 = artefact capteur probable, à ignorer ; dérive FC -4 bpm entre début et fin</div></div></div>
     <div class="sess" data-date="2026-12-11"><div class="dot pool"><span class="wk">S2 · ven</span><span class="d">11</span>DÉC</div><div class="body">
-      <div class="t">Piscine très souple ou repos</div>
+      <div class="t">Piscine très souple ou repos <span class="pill done">fait</span></div>
       <div class="d">20–25 min selon fatigue</div>
-    </div></div>
+      <div class="r">Swim : 0.40 km · 0:17:06 — structure identifiable via les données brutes indisponible (pas de streams)</div></div></div>
     <div class="sess" data-date="2026-12-12"><div class="dot race"><span class="wk">S2 · sam</span><span class="d">12</span>DÉC</div><div class="body">
       <div class="t">COURSE 10 km <span class="pill racep">🏁</span></div>
       <div class="d">15 min échauff. progressif + 3 lignes droites + 10 km à 4:15–4:18/km. 1er km ≤ 4:25, accélérer 4:05–4:10 au 8e si les jambes répondent</div>
@@ -234,7 +234,7 @@
 
   const race = new Date("2026-12-12T09:00:00Z");
   document.getElementById("cd").textContent = Math.max(0, Math.ceil((race - new Date()) / 86400000)) + " j";
-  document.getElementById("upd").textContent = "Mis à jour le 9 déc.";
+  document.getElementById("upd").textContent = "Mis à jour le 11 déc.";
   const btns = document.querySelectorAll("nav button");
   btns.forEach(b => b.onclick = () => {
     btns.forEach(x => x.classList.toggle("on", x === b));
