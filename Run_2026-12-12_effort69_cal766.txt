@@ -1,0 +1,9 @@
+Seance: Course 10km - Trail urbain lumière et vision
+Date: 2026-12-12T17:31:05Z
+Distance: 10.15 km
+Temps de deplacement: 2693 s
+FC moyenne: 147.0
+FC max: 180.0
+Denivele: 34.1 m
+Calories: 766
+Effort relatif: 69.0
