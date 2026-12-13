@@ -1,9 +1,10 @@
+
 <!doctype html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Dashboard Coach – 10 km</title>
+<title>Dashboard Coach – Semi-Marathon de Paris 2027</title>
 <style>
   :root { font-family: Inter, system-ui, sans-serif; color: #0f172a; background: #f1f5f9; }
   body { margin: 0; padding: 20px; }
@@ -43,193 +44,174 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>🏁 Dashboard Coach – 10 km Urban Trail des Lumières</h1>
-  <div class="sub">Objectif : ~43:00 (4:15–4:20/km) · Course : samedi 12 décembre 2026 · Mis à jour le 12 déc.· <a href="mobile.html" style="color:#2563eb">📱 Version mobile</a> · <a href="coach-vocal.html" style="color:#2563eb">🎧 Coach vocal</a></div>
-<div id="majLine" style="font-size:10px;opacity:.5;text-align:center;padding:2px 0">MAJ 12/12/2026 21:14</div>
-
-
+  <h1>🏁 Dashboard Coach – Semi-Marathon de Paris 2027</h1>
+  <div class="sub">Objectif : 1:29:00 (4:13/km) · Course : dimanche 7 mars 2027 · Mis à jour le 13 déc. · <a href="mobile.html" style="color:#2563eb">📱 Version mobile</a></div>
+<div id="majLine" style="font-size:10px;opacity:.5;text-align:center;padding:2px 0">MAJ 13/12/2026</div>
   <div class="cards">
     <div class="card"><div class="k">Course dans</div><div class="v" id="countdown">—</div></div>
-    <div class="card"><div class="k">Séances faites</div><div class="v ok">10 / 15</div></div>
-    <div class="card"><div class="k">Conformité planning</div><div class="v ok">10 / 13 (77 %)</div></div>
-    <div class="card"><div class="k">Volume semaine 2</div><div class="v" id="wkVol">18,2 km</div></div>
+    <div class="card"><div class="k">Écart planning</div><div class="v ok">0</div></div>
+    <div class="card"><div class="k" id="wkVolK">Volume semaine 1 (course)</div><div class="v" id="wkVol">0 / 29,5 km</div></div>
   </div>
-
-
-
-
-<div id="coachModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:99;align-items:center;justify-content:center;padding:16px">
-  <div style="background:#fff;color:#111827;border-radius:14px;padding:18px;max-width:320px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3)">
-    <div style="font-weight:700;margin-bottom:12px">📲 Pointer ma séance</div>
-    <input id="coachPin" type="password" inputmode="numeric" placeholder="Code PIN" style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:10px;padding:10px 12px;font-size:15px">
-    <div style="display:flex;gap:8px;margin-top:12px">
-      <button id="btnDone" style="flex:1;background:#16a34a;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:600;cursor:pointer">✅ Fait</button>
-      <button id="btnMissed" style="flex:1;background:#e11d48;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:600;cursor:pointer">❌ Non fait</button>
-    </div>
-    <div id="coachMsg" style="margin-top:10px;font-size:13px;min-height:18px;color:#374151"></div>
-    <div id="coachLast" style="margin-top:6px;font-size:12px;color:#6b7280"></div>
-  </div>
-</div>
-
-<div id="coachBar" style="position:fixed;top:10px;right:10px;z-index:50">
-  <button onclick="coachOpen()" title="Pointer ma séance" style="background:#2563eb;color:#fff;border:none;border-radius:10px;padding:7px 11px;font-size:15px;cursor:pointer">📲</button>
-</div>
-
   <section>
-    <h2>📅 Planning & réalisé</h2>
+    <h2>📅 Planning &amp; réalisé</h2>
     <table>
       <thead><tr><th>Date</th><th>Séance</th><th>Allure cible</th><th>Réalisé</th><th>Écart</th></tr></thead>
       <tbody>
-        <tr class="done shifted"><td>Sam 28 nov</td><td><span class="badge rest-badge">Repos (sortie avancée)</span></td><td>—</td><td>Endurance 10.7 km · 1:00:32 · 5:40/km · FC 143/181 · Effort 73</td><td class="shift">⚠︎ Séance du dimanche avancée à ce jour ; trop lent (−25 à −45 s/km)</td></tr>
-        <tr class="shifted"><td>Dim 29 nov</td><td><span class="badge done-badge">Fait le 28/11</span></td><td>4:55–5:15</td><td class="shift">Séance décalée au samedi 28 nov.</td><td>—</td></tr>
-        <tr class="missed"><td>Lun 30 nov</td><td><span class="badge rest-badge">Piscine</span> 30–40 min souple + 10 min aquajogging</td><td>—</td><td class="miss">Non fait — aucune trace Strava reçue</td><td>—</td></tr>
-        <tr class="done"><td>Mar 1 déc</td><td><span class="badge done-badge">Fait</span> 3×8 min seuil</td><td>4:10–4:15</td><td>10,32 km · 53:36 · FC 148/176 · Effort 90</td><td>✔︎ Charge de seuil atteinte (effort 90, FC max 176) ; rép. à 4:25/4:29 + bloc 3:40 : allure irrégulière, verrouiller le rythme</td></tr>
-        <tr class="done"><td>Mer 2 déc</td><td><span class="badge done-badge">Fait</span> <span class="badge rest-badge">Renforcement</span> gainage, squats, fentes, mollets, pompes</td><td>—</td><td>Workout Strava · 33 min · FC 105/129 (saisie manuelle, 22h20)</td><td>✔︎ Conforme : renforcement réalisé comme prévu (stabilité du bassin, économie de course)</td></tr>
-        <tr class="done shifted"><td>Jeu 3 déc</td><td><span class="badge plan-badge">VMA</span> 10×400 m <span class="badge done-badge">Fait le 4/12</span></td><td>3:45–3:50</td><td>Run du ven 4 déc : 10×400 m · 10,41 km · 58:53 · FC 158/187 · Effort 149</td><td class="shift">✔︎ Décalée et réalisée : 10 rép. à 3:28–4:10/km (moy. ~3:53, cible 3:45–3:50), 3 dernières dans la zone ; récup ~1:40 au lieu de 60 s (pas de GPS : allures indicatives)</td></tr>
-        <tr class="shifted"><td>Ven 4 déc</td><td><span class="badge rest-badge">Piscine</span> 30 min facile</td><td>—</td><td class="shift">Non fait — créneau occupé par la VMA reportée du 3 déc</td><td class="shift">À J-8 : FC max 187 dès l’échauffement → fatigue marquée, récupération stricte, ne pas compenser</td></tr>
-        <tr><td>Sam 5 déc</td><td><span class="badge rest-badge">Repos</span></td><td>—</td><td>—</td><td>—</td></tr>
-        <tr class="done"><td>Dim 6 déc</td><td><span class="badge done-badge">Fait</span> <span class="badge plan-badge">Allure course</span> 4 km continu</td><td>4:15–4:18</td><td>Run · 8,06 km · 43:49 · 5:26/km · FC 159,5/187 · Effort 115</td><td>⚠︎ Bloc 4 km (km 3-6) : 4:08 / 4:16 / 4:21 / 4:39 (moy 4:21 vs 4:15-4:18) : départ trop rapide puis fade +31 s ; FC max 187 dès l'échauff. → fatigue résiduelle</td></tr>
-                <tr class="done"><td>Lun 7 déc</td><td><span class="badge rest-badge">Piscine</span> 30 min souple</td><td>—</td><td>Swim · 0.75 km · 0:32:15 · FC 132 bpm · 324 kcal</td><td>✔︎ Réalisée, pointée via le dashboard</td></tr>
-                <tr class="done"><td>Mar 8 déc</td><td><span class="badge plan-badge">Dernière dure</span> 2×2 km + 2×400 m</td><td>4:15 / 3:45</td><td>Run · 9.36 km · 0:53:22 · 5:42/km · FC 147.4/180.0 · Effort 82.0</td><td>✔︎ Réalisée — 2×2 km : 8:47 (4:24/km) puis 8:36 (4:18/km) vs cible 4:15, mieux régulé (leçon du 6 déc. appliquée) ; 2×400 m : ~3:30–3:50/km affichés mais GPS urbain bruité (FC 118–153 : indicatif), la 1re coupée par un arrêt ; récup ~3:10 au lieu de 2 min ; effort 82 vs 115 (6 déc.) et 149 (4 déc.) : fraîcheur du taper à J-4</td></tr>
-                <tr class="missed"><td>Mer 9 déc</td><td><span class="badge rest-badge">Renforcement léger</span></td><td>—</td><td class="miss">Non fait — reportée au lendemain</td><td>—</td></tr>
-                <tr class="done"><td>Jeu 10 déc</td><td><span class="badge plan-badge">Déblocage</span> 6×30 s</td><td>4:15–4:20</td><td>10k J-2 - Run – Déblocage (6x30s) · 6.28 km · 0:39:52 · 6:21/km · FC 155/205 · Effort 89.0</td><td>6 blocs de 30–33 s ; à 4:01/km en moyenne (3:51/4:13/3:57/3:49/4:22/3:53) ; FC de bloc 140–169 ; récup. flottantes ~93 s ; échauff. 14 min 7:06/km (prévu 20 min : écourté) ; retour au calme 14 min 6:27/km ; FC max 205 = artefact capteur probable, à ignorer ; dérive FC -4 bpm entre début et fin — blocs plus rapides que la cible 4:15–4:20/km (-17 s/km) ; partir plus calmement pour coller à la cible, la vitesse est là</td></tr>
-        <tr class="done"><td>Ven 11 déc</td><td><span class="badge rest-badge">Piscine souple ou repos</span></td><td>—</td><td>Swim · 0.40 km · 0:17:06 · 42:45/km</td><td>structure identifiable via les données brutes indisponible (pas de streams) — réalisée</td></tr>
-        <tr class="done"><td><b>Sam 12 déc</b></td><td><span class="badge race-badge">COURSE</span> 10 km</td><td>4:15–4:18</td><td>COURSE 10 km · 10,15 km · 0:44:53 · FC 147/180 · Effort 69 · 10 km en 44:44</td><td>Splits (streams) : 4:53 / 4:18 / 4:38 / 4:25 / 4:22 / 4:21 / 4:19 / 4:46 / 4:35 / 4:07 ; FC moy 147, max 180, effort 69. Départ très prudent (km 1 à 4:53 vs consigne ≤ 4:25), allure cible touchée au km 2 (4:18) et tenue km 4-7 (4:19-4:25) avant un passage à vide au km 8 (4:46) ; dernier km relancé (4:07). 10 km en 44:44 (GPS 10,15 km : temps réel probable ~44:30). Objectif < 40 min non atteint, ~1 min 45 au-dessus de l'objectif réaliste (43:00). Leçons : FC jamais > 180 → réserve disponible ; le 4:01/km du déblocage J-2 et le dernier km en 4:07 montrent un potentiel ~43 min immédiat ; prochaine course : partir à 4:20-4:25 franc dès le km 1 et tenir, pas 4:53</td></tr>
+        <tr><td>Lun 14 déc</td><td><span class="badge rest-badge">Piscine</span> Récupération : 30–40 min nage souple + 10 min aquajogging</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Mar 15 déc</td><td><b>Easy run + lignes droites</b> — Easy run 45–50 min à 5:00–5:30/km + 6×20 s lignes droites</td><td>5:00–5:30</td><td></td><td>—</td></tr>
+        <tr><td>Mer 16 déc</td><td><span class="badge rest-badge">Renforcement</span> Circuit core 24 exercices (4 sections de 6 min, récup 15 s)</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Jeu 17 déc</td><td><b>Seuil doux</b> — 10 min échauffement + 2×10 min à 4:20–4:25/km (récup 3 min) + 5 min retour au calme</td><td>4:20–4:25</td><td></td><td>—</td></tr>
+        <tr><td>Ven 18 déc</td><td><span class="badge rest-badge">Piscine</span> Nage 40 min dont 4×100 accélérations + 5 min aquajogging</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Sam 19 déc</td><td><span class="badge rest-badge">Repos</span> Repos complet</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Dim 20 déc</td><td><b>Sortie longue 1h05</b> — Sortie longue 1h05 en endurance 5:00–5:30/km, allure régulière</td><td>5:00–5:30</td><td></td><td>—</td></tr>
+        <tr><td>Lun 21 déc</td><td><span class="badge rest-badge">Piscine</span> Récupération : 30–40 min nage souple + 10 min aquajogging</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Mar 22 déc</td><td><b>VMA courte</b> — 10 min échauffement + 10×400 m à 3:45–3:50/km (récup 1 min trot) + 5 min retour. Partir à 3:50, jamais plus vite</td><td>3:45–3:50</td><td></td><td>—</td></tr>
+        <tr><td>Mer 23 déc</td><td><span class="badge rest-badge">Renforcement</span> Circuit core 24 exercices (4 sections de 6 min, récup 15 s)</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Jeu 24 déc</td><td><b>Endurance</b> — Endurance 50 min à 5:00–5:30/km, allure régulière</td><td>5:00–5:30</td><td></td><td>—</td></tr>
+        <tr><td>Ven 25 déc</td><td><span class="badge rest-badge">Piscine</span> Nage 40 min dont 6×100 accélérations + 5 min aquajogging</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Sam 26 déc</td><td><span class="badge rest-badge">Repos</span> Repos complet</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Dim 27 déc</td><td><b>Sortie longue 1h15</b> — Sortie longue 1h15 en endurance</td><td>5:00–5:30</td><td></td><td>—</td></tr>
+        <tr><td>Lun 28 déc</td><td><span class="badge rest-badge">Piscine</span> Récupération : 30–40 min nage souple + 10 min aquajogging</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Mar 29 déc</td><td><b>Seuil</b> — 10 min échauffement + 3×10 min à 4:15–4:20/km (récup 2 min 30 trot) + 5 min retour au calme</td><td>4:15–4:20</td><td></td><td>—</td></tr>
+        <tr><td>Mer 30 déc</td><td><span class="badge rest-badge">Renforcement</span> Circuit core 24 exercices (4 sections de 6 min, récup 15 s)</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Jeu 31 déc</td><td><b>Endurance + accélérations</b> — Endurance 50 min + 6×30 s accélérations progressives en fin de séance</td><td>5:00–5:30</td><td></td><td>—</td></tr>
+        <tr><td>Ven 1 jan</td><td><span class="badge rest-badge">Piscine</span> Nage 40 min dont 6×100 accélérations + 5 min aquajogging</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Sam 2 jan</td><td><span class="badge rest-badge">Repos</span> Repos complet</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Dim 3 jan</td><td><b>Sortie longue 1h20</b> — Sortie longue 1h20 : 1er tiers 5:15–5:30 puis 5:00–5:15/km</td><td>5:00–5:30</td><td></td><td>—</td></tr>
+        <tr><td>Lun 4 jan</td><td><span class="badge rest-badge">Piscine</span> Récupération : 35–40 min nage souple + 10 min aquajogging</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Mar 5 jan</td><td><b>VMA</b> — 10 min échauffement + 2 séries de 6×400 m à 3:45/km (récup 45 s, 2 min 30 entre séries) + 5 min retour</td><td>3:45</td><td></td><td>—</td></tr>
+        <tr><td>Mer 6 jan</td><td><span class="badge rest-badge">Renforcement</span> Circuit core 24 exercices (4 sections de 6 min, récup 15 s)</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Jeu 7 jan</td><td><b>Tempo</b> — 10 min échauffement + 25 min continus à 4:25–4:30/km + 5 min retour au calme</td><td>4:25–4:30</td><td></td><td>—</td></tr>
+        <tr><td>Ven 8 jan</td><td><span class="badge rest-badge">Piscine</span> Nage 45–50 min dont 8×100 accélérations + 10 min aquajogging</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Sam 9 jan</td><td><span class="badge rest-badge">Repos</span> Repos complet</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Dim 10 jan</td><td><b>Sortie longue 1h25</b> — Sortie longue 1h25 en endurance. Boisson + gel dès 60 min</td><td>5:00–5:30</td><td></td><td>—</td></tr>
+        <tr><td>Lun 11 jan</td><td><span class="badge rest-badge">Piscine</span> Récupération : 30 min nage souple + 5 min aquajogging (sem. allégée)</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Mar 12 jan</td><td><b>Endurance (allégée)</b> — Endurance 45 min souple à 5:00–5:30/km — semaine d'absorption</td><td>5:00–5:30</td><td></td><td>—</td></tr>
+        <tr><td>Mer 13 jan</td><td><span class="badge rest-badge">Renforcement</span> Circuit core réduit : 2 sections de 6 min + étirements</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Jeu 14 jan</td><td><b>Seuil léger</b> — 10 min échauffement + 2×8 min à 4:15/km (récup 3 min) + 5 min retour</td><td>4:15</td><td></td><td>—</td></tr>
+        <tr><td>Ven 15 jan</td><td><span class="badge rest-badge">Piscine</span> Nage 35–40 min très souple</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Sam 16 jan</td><td><span class="badge rest-badge">Repos</span> Repos complet</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Dim 17 jan</td><td><b>Sortie longue 1h05 (allégée)</b> — Sortie longue 1h05 en endurance — semaine d'absorption</td><td>5:00–5:30</td><td></td><td>—</td></tr>
+        <tr><td>Lun 18 jan</td><td><span class="badge rest-badge">Piscine</span> Récupération : 30–40 min nage souple + 10 min aquajogging</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Mar 19 jan</td><td><b>Seuil long</b> — 10 min échauffement + 3×12 min à 4:10–4:15/km (récup 3 min trot) + 5 min retour au calme</td><td>4:10–4:15</td><td></td><td>—</td></tr>
+        <tr><td>Mer 20 jan</td><td><span class="badge rest-badge">Renforcement</span> Circuit core 24 exercices (4 sections de 6 min, récup 15 s)</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Jeu 21 jan</td><td><b>Endurance</b> — Endurance 55 min à 5:00–5:30/km + 6×20 s lignes droites</td><td>5:00–5:30</td><td></td><td>—</td></tr>
+        <tr><td>Ven 22 jan</td><td><span class="badge rest-badge">Piscine</span> Nage 50 min dont 8×100 accélérations + 10 min aquajogging</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Sam 23 jan</td><td><span class="badge rest-badge">Repos</span> Repos complet</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Dim 24 jan</td><td><b>Sortie longue 1h30</b> — Sortie longue 1h30 dont 2×15 min à 4:25/km en 2e moitié (récup 5 min trot)</td><td>5:00–5:30</td><td></td><td>—</td></tr>
+        <tr><td>Lun 25 jan</td><td><span class="badge rest-badge">Piscine</span> Récupération : 30–40 min nage souple + 10 min aquajogging</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Mar 26 jan</td><td><b>VMA 800 m</b> — 10 min échauffement + 5×800 m à 3:50/km (récup 2 min trot) + 5 min retour au calme</td><td>3:50</td><td></td><td>—</td></tr>
+        <tr><td>Mer 27 jan</td><td><span class="badge rest-badge">Renforcement</span> Circuit core 24 exercices (4 sections de 6 min, récup 15 s)</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Jeu 28 jan</td><td><b>Tempo allure semi</b> — 10 min échauffement + 30 min continus à 4:20–4:25/km + 5 min retour au calme</td><td>4:20–4:25</td><td></td><td>—</td></tr>
+        <tr><td>Ven 29 jan</td><td><span class="badge rest-badge">Piscine</span> Nage 55 min dont 10×100 accélérations + 2×5 min aquajogging à cadence course</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Sam 30 jan</td><td><span class="badge rest-badge">Repos</span> Repos complet</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Dim 31 jan</td><td><b>Sortie longue 1h35</b> — Sortie longue 1h35 en endurance. Boisson + 1 gel à 60 min</td><td>5:00–5:30</td><td></td><td>—</td></tr>
+        <tr><td>Lun 1 fév</td><td><span class="badge rest-badge">Piscine</span> Récupération : 30–40 min nage souple + 10 min aquajogging</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Mar 2 fév</td><td><b>Allure semi 3×3 km</b> — 10 min échauffement + 3×3 km à 4:15–4:18/km (récup 3 min trot) + 5 min retour. Ne pas partir plus vite que 4:15</td><td>4:15–4:18</td><td></td><td>—</td></tr>
+        <tr><td>Mer 3 fév</td><td><span class="badge rest-badge">Renforcement</span> Circuit core 24 exercices (4 sections de 6 min, récup 15 s)</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Jeu 4 fév</td><td><b>Endurance</b> — Endurance 50 min à 5:00–5:30/km</td><td>5:00–5:30</td><td></td><td>—</td></tr>
+        <tr><td>Ven 5 fév</td><td><span class="badge rest-badge">Piscine</span> Nage 55 min dont 10×100 accélérations + 2×5 min aquajogging</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Sam 6 fév</td><td><span class="badge rest-badge">Repos</span> Repos complet</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Dim 7 fév</td><td><b>TEST 10 km allure semi</b> — 15 min échauffement + 10 km à 4:15/km en continu + 10 min retour. Recalibrage de l'objectif 1:29</td><td>4:15</td><td></td><td>—</td></tr>
+        <tr><td>Lun 8 fév</td><td><span class="badge rest-badge">Piscine</span> Récupération : 30 min nage souple + 5 min aquajogging (sem. allégée)</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Mar 9 fév</td><td><b>Endurance (allégée)</b> — Endurance 45 min à 5:00–5:30/km — semaine d'absorption</td><td>5:00–5:30</td><td></td><td>—</td></tr>
+        <tr><td>Mer 10 fév</td><td><span class="badge rest-badge">Renforcement</span> Circuit core réduit : 2 sections de 6 min + étirements</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Jeu 11 fév</td><td><b>Seuil</b> — 10 min échauffement + 2×10 min à 4:10/km (récup 3 min) + 5 min retour</td><td>4:10</td><td></td><td>—</td></tr>
+        <tr><td>Ven 12 fév</td><td><span class="badge rest-badge">Piscine</span> Nage 40 min très souple</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Sam 13 fév</td><td><span class="badge rest-badge">Repos</span> Repos complet</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Dim 14 fév</td><td><b>Sortie longue 1h15 (allégée)</b> — Sortie longue 1h15 en endurance</td><td>5:00–5:30</td><td></td><td>—</td></tr>
+        <tr><td>Lun 15 fév</td><td><span class="badge rest-badge">Piscine</span> Récupération : 30–40 min nage souple + 10 min aquajogging</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Mar 16 fév</td><td><b>Allure semi 2×5 km</b> — 10 min échauffement + 2×5 km à 4:13–4:15/km (récup 4 min trot) + 5 min retour. Séance reine</td><td>4:13–4:15</td><td></td><td>—</td></tr>
+        <tr><td>Mer 17 fév</td><td><span class="badge rest-badge">Renforcement</span> Circuit core 24 exercices (4 sections de 6 min, récup 15 s). Dernier complet</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Jeu 18 fév</td><td><b>VMA courte</b> — 10 min échauffement + 8×400 m à 3:45/km (récup 1 min) + 5 min retour</td><td>3:45</td><td></td><td>—</td></tr>
+        <tr><td>Ven 19 fév</td><td><span class="badge rest-badge">Piscine</span> Nage 60 min dont 10×100 + 2×5 min aquajogging. Volume max piscine</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Sam 20 fév</td><td><span class="badge rest-badge">Repos</span> Repos complet</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Dim 21 fév</td><td><b>Sortie longue 1h40</b> — Sortie longue 1h40 dont 3×15 min à 4:20/km (récup 5 min). Pic de volume</td><td>5:00–5:30</td><td></td><td>—</td></tr>
+        <tr><td>Lun 22 fév</td><td><span class="badge rest-badge">Piscine</span> Récupération : 30–40 min nage souple + 10 min aquajogging</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Mar 23 fév</td><td><b>Allure semi 4×3 km</b> — 10 min échauffement + 4×3 km à 4:13/km (récup 3 min trot) + 5 min retour</td><td>4:13</td><td></td><td>—</td></tr>
+        <tr><td>Mer 24 fév</td><td><span class="badge rest-badge">Renforcement</span> Circuit core réduit : 2 sections de 6 min. Fin des charges lourdes</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Jeu 25 fév</td><td><b>Tempo</b> — 10 min échauffement + 25 min à 4:20/km + 5 min retour</td><td>4:20</td><td></td><td>—</td></tr>
+        <tr><td>Ven 26 fév</td><td><span class="badge rest-badge">Piscine</span> Nage 50 min dont 8×100 + 10 min aquajogging</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Sam 27 fév</td><td><span class="badge rest-badge">Repos</span> Repos complet</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Dim 28 fév</td><td><b>Sortie longue 1h20</b> — Sortie longue 1h20 dont 40 min à 4:20–4:25/km en 2e moitié</td><td>5:00–5:25</td><td></td><td>—</td></tr>
+        <tr><td>Lun 1 mar</td><td><span class="badge rest-badge">Piscine</span> Récupération : 25–30 min nage souple + 5 min aquajogging. Début du taper</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Mar 2 mar</td><td><b>VMA courte allégée</b> — 10 min échauffement + 8×400 m à 3:45/km (récup 1 min 30) + 5 min retour</td><td>3:45</td><td></td><td>—</td></tr>
+        <tr><td>Mer 3 mar</td><td><span class="badge rest-badge">Renforcement</span> Gainage 2×45 s + fentes 2×10/jambe + étirements (15 min)</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Jeu 4 mar</td><td><b>Seuil court</b> — 10 min échauffement + 2×8 min à 4:15/km (récup 3 min) + 5 min retour au calme</td><td>4:15</td><td></td><td>—</td></tr>
+        <tr><td>Ven 5 mar</td><td><span class="badge rest-badge">Piscine</span> Nage 20–25 min très souple (J-2)</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td>Sam 6 mar</td><td><span class="badge rest-badge">Repos</span> Repos complet</td><td>—</td><td></td><td>—</td></tr>
+        <tr><td><b>Dim 7 mar</b></td><td><span class="badge race-badge">COURSE</span> 15 min échauffement + 3 lignes droites + 21,1 km : partir 4:15–4:18 dès le km 1, stabiliser 4:13–4:15, accélérer après 15 km si jambes OK. Objectif 1:29:00</td><td>4:13–4:15</td><td></td><td>—</td></tr>
       </tbody>
     </table>
   </section>
-
   <section>
     <h2>🥗 Nutrition (ACSM/AND/DC · IOC · ISSN · ANSES)</h2>
     <ul>
-      <li><b>Taper (72 kg)</b> : glucides ≈ 360–500 g/j (p.ex. 3 assiettes de pâtes/riz + 4 tranches de pain + 3 fruits + 2 laitages) ; protéines ≈ 100–120 g/j en 3–4 prises (p.ex. 120 g poulet/poisson + 2 oeufs + fromage blanc) ; hydratation ≈ 1,4 L/jour ; alcool limité.</li>
-      <li><b>Jour J (3 h avant)</b> : petit-déj glucidique ≈ 70–140 g (1–2 g/kg), p.ex. 3 tranches de pain + miel + 1 banane + jus de fruits ; café si habitude.</li>
-      <li><b>Pendant</b> : rien d'obligatoire sur 10 km (~43 min) ; eau selon soif.</li>
+      <li><b>Prépa semi (72 kg)</b> : glucides ≈ 360–500 g/j les jours de sortie longue (p.ex. 3 assiettes de pâtes/riz + 4 tranches de pain + 3 fruits + 2 laitages) ; protéines ≈ 100–120 g/j en 3–4 prises (p.ex. 120 g poulet/poisson + 2 œufs + fromage blanc) ; hydratation ≈ 1,4 L/jour ; alcool limité.</li>
+      <li><b>Avant séance</b> : repas glucidique ≈ 70–140 g (1–2 g/kg) 3 h avant ; café si habitude.</li>
+      <li><b>Pendant</b> : sortie longue > 60 min → 30–60 g de glucides/h (1 gel + eau) ; en course : boisson tous les 5 km + gel à 45 min.</li>
       <li><b>Caféine (option)</b> : 3–6 mg/kg 45–60 min avant, seulement si déjà testée.</li>
       <li><b>Après</b> : ≈ 72–86 g de glucides + 20–25 g de protéines dans l'heure (p.ex. 400 ml de lait chocolaté + 1 banane).</li>
     </ul>
     <div class="warn">⚠️ Rien de nouveau le jour J. Compléments seulement à preuve et certifiés anti-dopage. Pour carences, perte de poids ou symptômes (FC anormale, douleurs, vertiges) : médecin du sport ou diététicien du sport.</div>
     <div class="src">Sources : Position Stand ACSM/AND/DC « Nutrition and Athletic Performance » (2016) ; consensus IOC nutrition du sportif ; position ISSN (glucides, caféine, hydratation) ; repères ANSES ; allégations EFSA.</div>
   </section>
-
   <section>
     <h2>🎯 Règles d'or</h2>
     <ul>
       <li>Rien de nouveau la dernière semaine (chaussures, nutrition, parcours).</li>
-      <li>Dormir 7h30+ les nuits du 9 au 11 : c'est là que se fait la surcompensation.</li>
-      <li>Douleur en semaine 1 → remplacer la qualitative par de la piscine.</li>
-      <li>Samedi = repos (exception : course du 12 déc.).</li>
+      <li>Dormir 7h30+ chaque nuit : c'est là que se fait la surcompensation.</li>
+      <li>Douleur en semaine → remplacer la qualitative par de la piscine.</li>
+      <li>Samedi = repos strict (exception : Semi de Paris le 7 mars 2027).</li>
     </ul>
   </section>
 </div>
 <script>
-  const race = new Date("2026-12-12T09:00:00Z");
+  const race = new Date("2027-03-07T09:00:00Z");
   const now = new Date();
   const d = Math.max(0, Math.ceil((race - now) / 86400000));
   document.getElementById("countdown").textContent = d + " j";
 </script>
+
 <script>
-(function(){
-  var URL="https://webhooks.mistral.ai/providers/custom/sources/01a241a2-509d-7645-a18b-b2cde5113d86",SECRET="yQM30sgwVFr0Hbj7AUXF",STATE="https://raw.githubusercontent.com/Giovan75/coach-10km-dashboard/main/coach-button-state.json",STATE2="https://giovan75.github.io/coach-10km-dashboard/coach-button-state.json",DEVICE="https://raw.githubusercontent.com/Giovan75/coach-10km-dashboard/main/coach-device.json";
-  var modal=document.getElementById("coachModal"),pin=document.getElementById("coachPin"),msg=document.getElementById("coachMsg"),last=document.getElementById("coachLast"),maj=document.getElementById("majLine");
-  if(pin){pin.style.display="none";}
-  function getKey(cb){
-    var k=null;
-    try{k=localStorage.getItem("coachDeviceKey");}catch(e){}
-    if(k){cb(k);return;}
-    fetch(DEVICE+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){
-      if(d&&d.key){try{localStorage.setItem("coachDeviceKey",d.key);}catch(e){}cb(d.key);}else{cb(null);}
-    }).catch(function(){cb(null);});
-  }
-  function getStates(cb){
-    Promise.all([
-      fetch(STATE+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).catch(function(){return null;}),
-      fetch(STATE2+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).catch(function(){return null;})
-    ]).then(function(a){
-      var s=null;
-      for(var i=0;i<a.length;i++){
-        if(a[i]&&a[i].timestamp&&(!s||new Date(a[i].timestamp)>new Date(s.timestamp))){s=a[i];}
-      }
-      cb(s);
-    });
-  }
-  function fmtMaj(ts){
-    var d=new Date(new Date(ts).getTime()+3600000);
-    var p2=function(n){return("0"+n).slice(-2);};
-    return "MAJ "+p2(d.getUTCDate())+"/"+p2(d.getUTCMonth()+1)+"/"+d.getUTCFullYear()+" "+p2(d.getUTCHours())+":"+p2(d.getUTCMinutes());
-  }
-  function updMaj(){
-    getStates(function(s){
-      if(s&&s.timestamp&&maj){maj.textContent=fmtMaj(s.timestamp);}
-    });
-  }
-  updMaj();
-  window.coachOpen=function(){msg.textContent="";loadLast();updMaj();modal.style.display="flex";};
-  window.coachClose=function(){modal.style.display="none";};
-  modal.addEventListener("click",function(e){if(e.target===modal)coachClose();});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape")coachClose();});
-  function loadLast(){
-    getStates(function(s){
-      if(s){last.textContent="Dernier pointage : "+s.date+" · "+(s.ok?"✔ ":"✖ ")+s.message;}
-      else{last.textContent="";}
-    });
-  }
-  function send(action){
-    getKey(function(k){
-      if(!k){msg.textContent="✖ Clé d'appareil indisponible, recharge la page.";return;}
-      var sentAt=Date.now();
-      msg.textContent="Envoi en cours…";
-      var payload=JSON.stringify({action:action,key:k});
-      crypto.subtle.importKey("raw",new TextEncoder().encode(SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]).then(function(k2){return crypto.subtle.sign("HMAC",k2,new TextEncoder().encode(payload));}).then(function(sig){var hex=Array.prototype.map.call(new Uint8Array(sig),function(b){return("0"+b.toString(16)).slice(-2);}).join("");fetch(URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=UTF-8","Content-Language":hex},body:payload});msg.textContent="Envoyé… réponse dans un instant.";poll(sentAt);},function(){msg.textContent="✖ Signature impossible.";});
-    });
-  }
-  function poll(sentAt){
-    var tries=0;
-    var iv=setInterval(function(){
-      tries++;
-      getStates(function(s){
-        if(s&&s.timestamp&&new Date(s.timestamp).getTime()>=sentAt-5000){
-          clearInterval(iv);
-          msg.textContent=(s.ok?"✔ ":"✖ ")+s.message;
-          loadLast();
-          updMaj();
-          setTimeout(function(){coachClose();},5000);
-        }
-      });
-      if(tries>30){clearInterval(iv);msg.textContent="✖ Pas de réponse du serveur, réessaie plus tard.";}
-    },4000);
-  }
-  document.getElementById("btnDone").addEventListener("click",function(){send("done");});
-  document.getElementById("btnMissed").addEventListener("click",function(){
-    if(confirm("Séance reportée au lendemain ?\n\nOK = reportée au lendemain\nAnnuler = séance annulée")){send("missed_shifted");}
-    else if(confirm("Séance annulée ? OK pour confirmer.")){send("missed_cancelled");}
-  });
-})();
-</script>
-<script>
-  // Volume de la semaine en cours (dimanche -> samedi) : somme des km des lignes faites
-  (function(){
-    var MO={jan:0,"fév":1,mar:2,avr:3,mai:4,juin:5,juil:6,"août":7,sep:8,oct:9,nov:10,"déc":11};
-    var now=new Date();
-    var ws=new Date(now.getFullYear(),now.getMonth(),now.getDate()-now.getDay());
-    var tot=0;
-    var rows=document.querySelectorAll("tr.done");
+  // Volume hebdo course (semaine 1 = lundi 14/12/2026) : km réalisés / km prévus des séances de course
+  function kmRealizedIdx(iso){
+    var WD=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],MO=["jan","fév","mar","avr","mai","juin","juil","août","sep","oct","nov","déc"];
+    var d=new Date(iso+"T00:00:00");
+    var label=WD[(d.getDay()+6)%7]+" "+d.getDate()+" "+MO[d.getMonth()];
+    var rows=document.querySelectorAll("tbody tr");
     for(var i=0;i<rows.length;i++){
-      var tds=rows[i].querySelectorAll("td"); if(!tds.length)continue;
-      var m=(tds[0].textContent||"").match(/(\d{1,2})\s+([^\s]+)/); if(!m)continue;
-      var mo=MO[m[2]]; if(mo===undefined)continue;
-      var d=new Date(now.getFullYear(),mo,parseInt(m[1],10));
-      if(d<ws||d>now)continue;
+      var tds=rows[i].querySelectorAll("td");
+      if(!tds.length||((tds[0].textContent||"").indexOf(label)!==0))continue;
+      if(!rows[i].classList.contains("done"))return 0;
       for(var j=1;j<tds.length;j++){
-        var km=(tds[j].textContent||"").match(/·\s*(\d+(?:[.,]\d+)?)\s*km/);
-        if(km){tot+=parseFloat(km[1].replace(",","."));break;}
+        var km=(tds[j].textContent||"").match(/(\d+(?:[.,]\d+)?)\s*km/);
+        if(km)return parseFloat(km[1].replace(",","."));
       }
     }
-    var v=document.getElementById("wkVol");
-    if(v)v.textContent=(Math.round(tot*10)/10).toFixed(1).replace(".",",")+" km";
+    return 0;
+  }
+
+  (function(){
+    var PLANNED={"2026-12-15":8.5,"2026-12-17":9,"2026-12-20":12,"2026-12-22":8,"2026-12-24":9,"2026-12-27":13.5,"2026-12-29":10,"2026-12-31":9,"2027-01-03":14.5,"2027-01-05":9,"2027-01-07":9,"2027-01-10":15.5,"2027-01-12":7.5,"2027-01-14":8,"2027-01-17":11.5,"2027-01-19":11,"2027-01-21":10,"2027-01-24":16,"2027-01-26":10,"2027-01-28":10,"2027-01-31":17,"2027-02-02":13,"2027-02-04":8.5,"2027-02-07":15,"2027-02-09":7.5,"2027-02-11":9,"2027-02-14":13.5,"2027-02-16":15,"2027-02-18":8,"2027-02-21":17.5,"2027-02-23":14,"2027-02-25":9,"2027-02-28":15.5,"2027-03-02":7,"2027-03-04":7,"2027-03-07":21.1};
+    var start=new Date("2026-12-14T00:00:00");
+    var now=new Date();
+    var days=Math.floor((now-start)/86400000);
+    var wk=Math.min(12,Math.max(1,Math.floor(days/7)+1));
+    var wkStart=new Date(start.getTime()+(wk-1)*7*86400000);
+    var wkEnd=new Date(wkStart.getTime()+7*86400000);
+    var planned=0,done=0;
+    for(var iso in PLANNED){
+      var d=new Date(iso+"T00:00:00");
+      if(d<wkStart||d>=wkEnd)continue;
+      planned+=PLANNED[iso];
+      if(d>now)continue;
+      done+=kmRealizedIdx(iso);
+    }
+    function fmt(n){return (Math.round(n*10)/10).toFixed(1).replace(".",",");}
+    var k=document.getElementById("wkVolK"); if(k)k.textContent="Volume S"+wk+" (course)";
+    var v=document.getElementById("wkVol"); if(v)v.textContent=fmt(done)+" / "+fmt(planned)+" km";
   })();
 </script>
 </body>
 </html>
-
-<!-- retry 1796898050816 -->
