@@ -82,13 +82,13 @@
   <button id="fsBtn" onclick="fsHelp()" title="Plein écran (iPhone)" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:5px 7px;font-size:14px;cursor:pointer;color:inherit;line-height:1">⛶</button>
   <button id="themeBtn" title="Jour / Nuit">🌙</button>
 </header>
-<div id="majLine" style="font-size:10px;opacity:.5;text-align:center;padding:2px 0">MAJ 12/12/2026 21:14</div>
+<div id="majLine" style="font-size:10px;opacity:.5;text-align:center;padding:2px 0">MAJ 14/12/2026 20:00</div>
 
 
 <main>
   <div class="hero">
     <div class="card"><div class="k">Course dans</div><div class="v" id="cd">—</div></div>
-    <div class="card"><div class="k">Fait</div><div class="v">0/72</div></div>
+    <div class="card"><div class="k">Fait</div><div class="v">0/1</div></div>
     <div class="card"><div class="k" id="wkVolK">Volume S1 (km)</div><div class="v" id="wkVol">0/29,5</div></div>
   </div>
 
@@ -100,9 +100,9 @@
       <button id="oldBtn" class="oldbtn" onclick="toggleOld()">👁️ Passées</button>
     </div>
     <div class="sess" data-date="2026-12-14"><div class="dot pool"><span class="wk">S1 · lun</span><span class="d">14</span>DÉC</div><div class="body">
-      <div class="t">Piscine – récupération <span class="pill todo">à faire</span></div>
+      <div class="t">Piscine – récupération <span class="pill done">reportée</span></div>
       <div class="d">Récupération : 30–40 min nage souple + 10 min aquajogging</div>
-    </div></div>
+      <div class="r">Reportée au lendemain</div></div></div>
 <div class="sess" data-date="2026-12-15"><div class="dot run"><span class="wk">S1 · mar</span><span class="d">15</span>DÉC</div><div class="body">
       <div class="t">Easy run + lignes droites <span class="pill todo">à faire</span></div>
       <div class="d">Easy run 45–50 min à 5:00–5:30/km + 6×20 s lignes droites</div>
@@ -407,14 +407,14 @@
             <!-- NUT-DAILY-START -->
 <h2>🥤 Séance du Lun 14 déc (piscine)</h2>
 <ul>
-<li><b>Effort léger en récupération</b> : pas de recharge glucidique spécifique. Repas normaux avec base de féculents, protéines (20–25 g) à chaque repas pour la réparation musculaire ; réhydrater après la piscine (~0,5 L par paliers, urine claire).</li>
+<li>Effort léger : pas de recharge glucidique spécifique. Repas normaux avec base de féculents, protéines (20–25 g) à chaque repas ; réhydrater après la séance (~0,5 L par paliers, urine claire).</li>
 </ul>
-<h2>🍳 Pour demain, Mar 15 déc : easy run 45–50 min (5:00–5:30/km)</h2>
+<h2>🍳 Pour demain, Mar 15 déc : Easy run</h2>
 <ul>
-<li><b>À jeun : OUI, possible.</b> Sortie courte et faible intensité : le glycogène suffit. Si tu préfères : 1 banane + verre d'eau 30–45 min avant.</li>
-<li><b>Petit-déj complet (option)</b> : léger, 1–2 h avant (pain + miel + banane, ~50 g glucides), pas de fibres lourdes ni graisses.</li>
-<li><b>Pendant</b> : eau selon soif seulement, pas de glucides nécessaires (&lt; 60 min, IOC/ACSM).</li>
-<li><b>Après</b> : collation glucides + protéines dans l'heure (ex. fromage blanc + fruit, ou lait chocolaté).</li>
+<li><b>À jeun : OUI, possible.</b> Sortie courte et faible intensité : le glycogène suffit (ACSM/IOC). Si inconfort : 1 banane + verre d'eau 30–45 min avant.</li>
+<li>Petit-déj complet (option) : léger, 1–2 h avant (pain + miel + banane, ~50 g glucides), sans fibres lourdes ni graisses.</li>
+<li>Pendant : eau selon soif seulement, pas de glucides nécessaires (< 60 min).</li>
+<li>Après : collation glucides + protéines dans l'heure (fromage blanc + fruit, ou lait chocolaté).</li>
 </ul>
 <!-- NUT-DAILY-END -->
  <h2>🥗 Repères généraux</h2>
@@ -461,7 +461,7 @@
 
   const race = new Date("2027-03-07T09:00:00Z");
   document.getElementById("cd").textContent = Math.max(0, Math.ceil((race - new Date()) / 86400000)) + " j";
-  document.getElementById("upd").textContent = "Mis à jour le 13 déc.";
+  document.getElementById("upd").textContent = "Mis à jour le 14 déc.";
   const btns = document.querySelectorAll("nav button");
   btns.forEach(b => b.onclick = () => {
     btns.forEach(x => x.classList.toggle("on", x === b));
