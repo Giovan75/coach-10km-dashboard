@@ -44,7 +44,7 @@ jobs:
       - name: Double verification (pages live)
         run: |
           base="${{ steps.deployment.outputs.page_url }}"
-          for f in mobile.html index.html coach-vocal.html; do
+          for f in mobile.html index.html suivi-seances.csv; do
             ok=0
             for i in 1 2 3 4 5; do
               code=$(curl -s -o /dev/null -w "%{http_code}" "$base$f?v=$(date +%s)")
@@ -53,4 +53,4 @@ jobs:
             done
             if [ "$ok" != "1" ]; then echo "VERIF FAILED: $f (HTTP $code)"; exit 1; fi
           done
-          echo "Double verification OK: 4 pages servies en 200"
+          echo "Double verification OK: 3 pages servies en 200"
