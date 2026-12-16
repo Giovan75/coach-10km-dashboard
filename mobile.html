@@ -83,13 +83,13 @@
   <button id="fsBtn" onclick="fsHelp()" title="Plein écran (iPhone)" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:5px 7px;font-size:14px;cursor:pointer;color:inherit;line-height:1">⛶</button>
   <button id="themeBtn" title="Jour / Nuit">🌙</button>
 </header>
-<div id="majLine" style="font-size:10px;opacity:.5;text-align:center;padding:2px 0">MAJ 15/12/2026 19:00</div>
+<div id="majLine" style="font-size:10px;opacity:.5;text-align:center;padding:2px 0">MAJ 16/12/2026 20:00</div>
 
 
 <main>
   <div class="hero">
     <div class="card"><div class="k">Course dans</div><div class="v" id="cd">—</div></div>
-    <div class="card"><div class="k">Fait</div><div class="v">1/2</div></div>
+    <div class="card"><div class="k">Fait</div><div class="v">1/3</div></div>
     <div class="card"><div class="k" id="wkVolK">Volume S1 (km)</div><div class="v" id="wkVol">0/29,5</div></div>
   </div>
 
@@ -109,9 +109,9 @@
       <div class="d">Easy run 45–50 min à 5:00–5:30/km + 6×20 s lignes droites</div>
       <div class="r">Semi #3 S1 J2 Easy run + lignes droites : 9.26 km · 0:49:19 · FC 150/186 · Effort 88.0 — 5 blocs de 19–21 s ; à 3:31/km en moyenne (3:41/3:38/3:26/3:26/3:24) ; FC de bloc 150–172 ; récup. flottantes ~24 s ; échauff. 50 min 5:57/km ; retour au calme 0 min 9:03/km ; dérive FC -11 bpm entre début et fin</div></div></div>
 <div class="sess" data-date="2026-12-16"><div class="dot rest"><span class="wk">S1 · mer</span><span class="d">16</span>DÉC</div><div class="body">
-      <div class="t">Renforcement – circuit core <span class="pill todo">à faire</span></div>
+      <div class="t">Renforcement – circuit core <span class="pill nofait">non faite</span></div>
       <div class="d">Circuit core 24 exercices (4 sections de 6 min, récup 15 s)</div>
-    </div></div>
+      <div class="r"><span style="color:#e5484d">Annulée</span></div></div></div>
 <div class="sess" data-date="2026-12-17"><div class="dot run"><span class="wk">S1 · jeu</span><span class="d">17</span>DÉC</div><div class="body">
       <div class="t">Seuil doux <span class="pill todo">à faire</span></div>
       <div class="d">10 min échauffement + 2×10 min à 4:20–4:25/km (récup 3 min) + 5 min retour au calme</div>
@@ -406,16 +406,16 @@
       <div class="card"><div class="k">VMA</div><div class="v">3:40–3:50</div></div>
     </div>
             <!-- NUT-DAILY-START -->
-<h2>🥤 Séance du Mar 15 déc (endurance)</h2>
+<h2>🥤 Séance du Mer 16 déc (renforcement)</h2>
 <ul>
-<li>9.3 km · 49 min, effort court : recharge simple, collation glucides + protéines dans l'heure (ex. fromage blanc + fruit, ou 400 ml de lait chocolaté + 1 banane).</li>
-<li>Protéines 20–25 g dans l'heure (ex. 2 œufs, 120 g poulet/poisson, ou fromage blanc) pour la réparation musculaire (ACSM/ISSN).</li>
-<li>Réhydratation ≈ 150 % des pertes, par paliers jusqu'à urine claire (est. 0,8–1,2 L après 45–60 min de course), sodium au repas (IOC/ANSES).</li>
+<li>Effort léger : pas de recharge glucidique spécifique. Repas normaux avec base de féculents, protéines (20–25 g) à chaque repas ; réhydrater après la séance (~0,5 L par paliers, urine claire).</li>
 </ul>
-<h2>🍳 Pour demain, Mer 16 déc : Renforcement</h2>
+<h2>🍳 Pour demain, Jeu 17 déc : Seuil doux</h2>
 <ul>
-<li>renforcement : repas normal 1–2 h avant si séance matinale ; pas de besoin spécifique.</li>
-<li>Après : protéines (20–25 g) au repas suivant pour la récupération musculaire.</li>
+<li><b>À jeun : NON.</b> Intensité seuil/VMA : les glucides sont nécessaires pour la qualité des blocs (ACSM/IOC).</li>
+<li>Petit-déj ≈ 70–105 g de glucides (~1–1,5 g/kg, 72 kg), <b>3 h avant</b> : 3–4 tranches de pain/miel + 1 banane + 1 laitage, pauvre en fibres et graisses ; café uniquement si déjà testé (ISSN : 3–6 mg/kg, 45–60 min avant).</li>
+<li>Pendant : eau selon soif ; si la séance dépasse 60 min, 30–60 g de glucides/h.</li>
+<li>Après : 70–85 g de glucides + 20–25 g de protéines dans l'heure (ex. lait chocolaté + banane + pain/miel).</li>
 </ul>
 <!-- NUT-DAILY-END -->
  <h2>🥗 Repères généraux</h2>
@@ -462,7 +462,7 @@
 
   const race = new Date("2027-03-07T09:00:00Z");
   document.getElementById("cd").textContent = Math.max(0, Math.ceil((race - new Date()) / 86400000)) + " j";
-  document.getElementById("upd").textContent = "Mis à jour le 15 déc.";
+  document.getElementById("upd").textContent = "Mis à jour le 16 déc.";
   const btns = document.querySelectorAll("nav button");
   btns.forEach(b => b.onclick = () => {
     btns.forEach(x => x.classList.toggle("on", x === b));
