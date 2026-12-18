@@ -1,0 +1,9 @@
+Seance: Semi#3 S1J5 - Seuil doux 2x10 min à 4:20-4:25
+Date: 2026-12-18T09:30:27Z
+Distance: 7.65 km
+Temps de deplacement: 2318 s
+FC moyenne: 149.3
+FC max: 188.0
+Denivele: 10.0 m
+Calories: 598
+Effort relatif: 70.0
