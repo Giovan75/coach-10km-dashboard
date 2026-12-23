@@ -83,13 +83,13 @@
   <button id="fsBtn" onclick="fsHelp()" title="Plein écran (iPhone)" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:5px 7px;font-size:14px;cursor:pointer;color:inherit;line-height:1">⛶</button>
   <button id="themeBtn" title="Jour / Nuit">🌙</button>
 </header>
-<div id="majLine" style="font-size:10px;opacity:.5;text-align:center;padding:2px 0">MAJ 23/12/2026 12:33</div>
+<div id="majLine" style="font-size:10px;opacity:.5;text-align:center;padding:2px 0">MAJ 23/12/2026 12:37</div>
 
 
 <main>
   <div class="hero">
     <div class="card"><div class="k">Course dans</div><div class="v" id="cd">—</div></div>
-    <div class="card"><div class="k">Fait</div><div class="v">3/8</div></div>
+    <div class="card"><div class="k">Fait</div><div class="v">3/9</div></div>
     <div class="card"><div class="k" id="wkVolK">Volume S1 (km)</div><div class="v" id="wkVol">0/29,5</div></div>
   </div>
 
@@ -406,14 +406,16 @@
       <div class="card"><div class="k">VMA</div><div class="v">3:40–3:50</div></div>
     </div>
             <!-- NUT-DAILY-START -->
-<h2>🥤 Séance du Mar 22 déc (qualitative)</h2>
+<h2>🥤 Séance du Mer 23 déc (renforcement)</h2>
 <ul>
-<li>Séance non réalisée : pas d'ajustement nutritionnel spécifique ; repas normaux, hydratation régulière.</li>
+<li>Effort léger : pas de recharge glucidique spécifique. Repas normaux avec base de féculents, protéines (20–25 g) à chaque repas ; réhydrater après la séance (~0,5 L par paliers, urine claire).</li>
 </ul>
-<h2>🍳 Pour demain, Mer 23 déc : Renforcement</h2>
+<h2>🍳 Pour demain, Jeu 24 déc : Endurance</h2>
 <ul>
-<li>renforcement : repas normal 1–2 h avant si séance matinale ; pas de besoin spécifique.</li>
-<li>Après : protéines (20–25 g) au repas suivant pour la récupération musculaire.</li>
+<li><b>À jeun : OUI, possible.</b> Sortie courte et faible intensité : le glycogène suffit (ACSM/IOC). Si inconfort : 1 banane + verre d'eau 30–45 min avant.</li>
+<li>Petit-déj complet (option) : léger, 1–2 h avant (pain + miel + banane, ~50 g glucides), sans fibres lourdes ni graisses.</li>
+<li>Pendant : eau selon soif seulement, pas de glucides nécessaires (< 60 min).</li>
+<li>Après : collation glucides + protéines dans l'heure (fromage blanc + fruit, ou lait chocolaté).</li>
 </ul>
 <!-- NUT-DAILY-END -->
  <h2>🥗 Repères généraux</h2>
@@ -460,7 +462,7 @@
 
   const race = new Date("2027-03-07T09:00:00Z");
   document.getElementById("cd").textContent = Math.max(0, Math.ceil((race - new Date()) / 86400000)) + " j";
-  document.getElementById("upd").textContent = "Mis à jour le 22 déc.";
+  document.getElementById("upd").textContent = "Mis à jour le 23 déc.";
   const btns = document.querySelectorAll("nav button");
   btns.forEach(b => b.onclick = () => {
     btns.forEach(x => x.classList.toggle("on", x === b));
