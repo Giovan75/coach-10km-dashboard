@@ -1,0 +1,9 @@
+Seance: Run
+Date: 2026-12-23T11:15:53Z
+Distance: 12.73 km
+Temps de deplacement: 4101 s
+FC moyenne: 158.7
+FC max: 174.0
+Denivele: 51.3 m
+Calories: 1042
+Effort relatif: 181.0
