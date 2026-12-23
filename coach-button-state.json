@@ -2,6 +2,6 @@
   "date": "2026-12-23",
   "action": "auto",
   "ok": true,
-  "message": "Auto rattrapage : 2026-12-18 : non faite; 2026-12-20 : non faite; 2026-12-21 : non faite; 2026-12-22 : non faite",
-  "timestamp": "2026-12-23T11:34:01.748840+00:00"
+  "message": "Auto : aucune trace Strava au dernier passage du jour, séance marquée non faite (reportée au lendemain)",
+  "timestamp": "2026-12-23T19:28:19.800519+00:00"
 }
