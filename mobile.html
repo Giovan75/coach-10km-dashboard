@@ -89,7 +89,7 @@
 <main>
   <div class="hero">
     <div class="card"><div class="k">Course dans</div><div class="v" id="cd">—</div></div>
-    <div class="card"><div class="k">Fait</div><div class="v">3/5</div></div>
+    <div class="card"><div class="k">Fait</div><div class="v">3/6</div></div>
     <div class="card"><div class="k" id="wkVolK">Volume S1 (km)</div><div class="v" id="wkVol">0/29,5</div></div>
   </div>
 
@@ -121,9 +121,9 @@
       <div class="d">Nage 40 min dont 4×100 accélérations + 5 min aquajogging</div>
       <div class="r"><span style="color:#e5484d">Annulée</span></div></div></div>
 <div class="sess" data-date="2026-12-20"><div class="dot run"><span class="wk">S1 · dim</span><span class="d">20</span>DÉC</div><div class="body">
-      <div class="t">Sortie longue 1h05 <span class="pill todo">à faire</span></div>
+      <div class="t">Sortie longue 1h05 <span class="pill nofait">non faite</span></div>
       <div class="d">Sortie longue 1h05 en endurance 5:00–5:30/km, allure régulière</div>
-    </div></div>
+      <div class="r"><span style="color:#e5484d">Annulée</span></div></div></div>
 <div class="sess" data-date="2026-12-21"><div class="dot pool"><span class="wk">S2 · lun</span><span class="d">21</span>DÉC</div><div class="body">
       <div class="t">Piscine – récupération <span class="pill todo">à faire</span></div>
       <div class="d">Récupération : 30–40 min nage souple + 10 min aquajogging</div>
@@ -406,13 +406,14 @@
       <div class="card"><div class="k">VMA</div><div class="v">3:40–3:50</div></div>
     </div>
             <!-- NUT-DAILY-START -->
-<h2>🥤 Séance du Ven 18 déc (piscine)</h2>
+<h2>🥤 Séance du Dim 20 déc (endurance)</h2>
 <ul>
-<li>Effort léger : pas de recharge glucidique spécifique. Repas normaux avec base de féculents, protéines (20–25 g) à chaque repas ; réhydrater après la séance (~0,5 L par paliers, urine claire).</li>
+<li>Séance non réalisée : pas d'ajustement nutritionnel spécifique ; repas normaux, hydratation régulière.</li>
 </ul>
-<h2>🍳 Pour demain, Sam 19 déc : Repos complet</h2>
+<h2>🍳 Pour demain, Lun 21 déc : Piscine - récupération</h2>
 <ul>
-<li>Journée de repos : recharge normale (féculents à chaque repas, 3 fruits + 2 laitages, ~1,4 L d'eau) ; rien de nouveau.</li>
+<li>piscine : repas normal 1–2 h avant si séance matinale ; pas de besoin spécifique.</li>
+<li>Après : protéines (20–25 g) au repas suivant pour la récupération musculaire.</li>
 </ul>
 <!-- NUT-DAILY-END -->
  <h2>🥗 Repères généraux</h2>
@@ -459,7 +460,7 @@
 
   const race = new Date("2027-03-07T09:00:00Z");
   document.getElementById("cd").textContent = Math.max(0, Math.ceil((race - new Date()) / 86400000)) + " j";
-  document.getElementById("upd").textContent = "Mis à jour le 18 déc.";
+  document.getElementById("upd").textContent = "Mis à jour le 20 déc.";
   const btns = document.querySelectorAll("nav button");
   btns.forEach(b => b.onclick = () => {
     btns.forEach(x => x.classList.toggle("on", x === b));
