@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "action": "auto",
   "ok": true,
-  "message": "Auto : aucune trace Strava au dernier passage du jour, séance marquée non faite (reportée au lendemain)",
-  "timestamp": "2026-12-23T19:52:25.752245+00:00"
+  "message": "Auto : aucune trace Strava au dernier passage du jour, séance marquée non faite",
+  "timestamp": "2026-12-24T19:00:15.608202+00:00"
 }
