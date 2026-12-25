@@ -1,0 +1,9 @@
+Seance: Semi#3 S2J5  Renforcement - circuit core coureur
+Date: 2026-12-25T09:38:02Z
+Distance: 0.33 km
+Temps de deplacement: 1807 s
+FC moyenne: 
+FC max: 
+Denivele: 0 m
+Calories: na
+Effort relatif: None
