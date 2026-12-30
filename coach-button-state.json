@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-25",
+  "date": "2026-12-30",
   "action": "auto",
   "ok": true,
-  "message": "Auto rattrapage : 2026-12-23 : format du rattrapage corrigé, faite le 2026-12-25",
-  "timestamp": "2026-12-25T20:34:42.865318+00:00"
+  "message": "Auto rattrapage : 2026-12-27 : non faite; 2026-12-28 : non faite; 2026-12-29 : non faite",
+  "timestamp": "2026-12-30T10:07:03.278785+00:00"
 }
