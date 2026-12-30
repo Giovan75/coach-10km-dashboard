@@ -89,7 +89,7 @@
 <main>
   <div class="hero">
     <div class="card"><div class="k">Course dans</div><div class="v" id="cd">—</div></div>
-    <div class="card"><div class="k">Fait</div><div class="v">5/12</div></div>
+    <div class="card"><div class="k">Fait</div><div class="v">5/13</div></div>
     <div class="card"><div class="k" id="wkVolK">Volume S1 (km)</div><div class="v" id="wkVol">0/29,5</div></div>
   </div>
 
@@ -148,9 +148,9 @@
       <div class="d">Sortie longue 1h15 en endurance</div>
       <div class="r"><span style="color:#e5484d">Non faite</span></div></div></div>
 <div class="sess" data-date="2026-12-28"><div class="dot pool"><span class="wk">S3 · lun</span><span class="d">28</span>DÉC</div><div class="body">
-      <div class="t">Piscine – récupération <span class="pill todo">à faire</span></div>
+      <div class="t">Piscine – récupération <span class="pill nofait">non faite</span></div>
       <div class="d">Récupération : 30–40 min nage souple + 10 min aquajogging</div>
-    </div></div>
+      <div class="r"><span style="color:#e5484d">Non faite</span></div></div></div>
 <div class="sess" data-date="2026-12-29"><div class="dot run"><span class="wk">S3 · mar</span><span class="d">29</span>DÉC</div><div class="body">
       <div class="t">Seuil <span class="pill todo">à faire</span></div>
       <div class="d">10 min échauffement + 3×10 min à 4:15–4:20/km (récup 2 min 30 trot) + 5 min retour au calme</div>
@@ -405,14 +405,16 @@
       <div class="card"><div class="k">VMA</div><div class="v">3:40–3:50</div></div>
     </div>
             <!-- NUT-DAILY-START -->
-<h2>🥤 Séance du Dim 27 déc (endurance)</h2>
+<h2>🥤 Séance du Lun 28 déc (piscine)</h2>
 <ul>
-<li>Séance non réalisée : pas d'ajustement nutritionnel spécifique ; repas normaux, hydratation régulière.</li>
+<li>Effort léger : pas de recharge glucidique spécifique. Repas normaux avec base de féculents, protéines (20–25 g) à chaque repas ; réhydrater après la séance (~0,5 L par paliers, urine claire).</li>
 </ul>
-<h2>🍳 Pour demain, Lun 28 déc : Piscine - récupération</h2>
+<h2>🍳 Pour demain, Mar 29 déc : Seuil</h2>
 <ul>
-<li>piscine : repas normal 1–2 h avant si séance matinale ; pas de besoin spécifique.</li>
-<li>Après : protéines (20–25 g) au repas suivant pour la récupération musculaire.</li>
+<li><b>À jeun : NON.</b> Intensité seuil/VMA : les glucides sont nécessaires pour la qualité des blocs (ACSM/IOC).</li>
+<li>Petit-déj ≈ 70–105 g de glucides (~1–1,5 g/kg, 72 kg), <b>3 h avant</b> : 3–4 tranches de pain/miel + 1 banane + 1 laitage, pauvre en fibres et graisses ; café uniquement si déjà testé (ISSN : 3–6 mg/kg, 45–60 min avant).</li>
+<li>Pendant : eau selon soif ; si la séance dépasse 60 min, 30–60 g de glucides/h.</li>
+<li>Après : 70–85 g de glucides + 20–25 g de protéines dans l'heure (ex. lait chocolaté + banane + pain/miel).</li>
 </ul>
 <!-- NUT-DAILY-END -->
  <h2>🥗 Repères généraux</h2>
@@ -459,7 +461,7 @@
 
   const race = new Date("2027-03-07T09:00:00Z");
   document.getElementById("cd").textContent = Math.max(0, Math.ceil((race - new Date()) / 86400000)) + " j";
-  document.getElementById("upd").textContent = "Mis à jour le 27 déc.";
+  document.getElementById("upd").textContent = "Mis à jour le 28 déc.";
   const btns = document.querySelectorAll("nav button");
   btns.forEach(b => b.onclick = () => {
     btns.forEach(x => x.classList.toggle("on", x === b));
